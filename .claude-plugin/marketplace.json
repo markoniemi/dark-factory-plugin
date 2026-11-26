@@ -1,0 +1,13 @@
+{
+  "name": "dark-factory-plugin",
+  "description": "Marko Niemi's marketplace: the dark-factory plugin, an unattended driver for the task plugin.",
+  "owner": { "name": "Marko Niemi", "url": "https://github.com/markoniemi" },
+  "plugins": [
+    {
+      "name": "dark-factory",
+      "source": "./",
+      "description": "Runs the task backlog unattended: /dark-factory:run-factory and /dark-factory:factory-status.",
+      "category": "workflow"
+    }
+  ]
+}

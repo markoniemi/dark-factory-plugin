@@ -1,0 +1,40 @@
+# dark-factory
+
+A plugin that runs the [`task`](https://github.com/markoniemi/task-plugin) plugin's
+backlog unattended. Humans keep the gates the task protocol already reserves for
+them (`draft` → `planning`/`planned`, `in_review` → `approved`, `cancelled`); the
+factory does every other transition.
+
+| Skill | Does |
+| :- | :- |
+| `/dark-factory:run-factory` | One pass: advances agent-owned transitions, stops at human gates and at the first failure |
+| `/dark-factory:factory-status` | Read-only: what is waiting on the factory, what on a human |
+
+## Install
+
+Requires the `task` plugin.
+
+```
+/plugin marketplace add markoniemi/dark-factory-plugin
+/plugin install dark-factory@dark-factory-plugin
+```
+
+## Guardrails
+
+* Refuses to run outside a container sandbox, and fails closed when it cannot
+  tell (`require_sandbox`, default on).
+* At most `max_tasks_per_run` tasks per pass (default 3); stops at first failure.
+* Never sets `approved`, `cancelled` or leaves `draft`; never merges a pull request.
+* Recommended: `create_branch: true` and `create_pull_request: true` in `Tasks.md`.
+
+## Running it unattended
+
+Inside an sbx sandbox:
+
+* Interactive: `/loop 30m /dark-factory:run-factory`
+* Headless: `claude -p "/dark-factory:run-factory"` from cron or a shell loop
+* Cloud: `/schedule` a recurring agent running `/dark-factory:run-factory`
+
+## License
+
+MIT

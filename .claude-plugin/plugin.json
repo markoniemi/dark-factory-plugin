@@ -1,0 +1,25 @@
+{
+  "name": "dark-factory",
+  "displayName": "dark-factory",
+  "version": "0.1.0",
+  "description": "Runs the task plugin's backlog unattended: each pass advances agent-owned transitions and stops at every human gate.",
+  "author": { "name": "Marko Niemi", "url": "https://github.com/markoniemi" },
+  "homepage": "https://github.com/markoniemi/dark-factory-plugin",
+  "repository": "https://github.com/markoniemi/dark-factory-plugin",
+  "license": "MIT",
+  "keywords": ["tasks", "automation", "backlog", "factory"],
+  "userConfig": {
+    "max_tasks_per_run": {
+      "type": "number",
+      "title": "Tasks per run",
+      "description": "The most tasks one run-factory pass may advance.",
+      "default": 3
+    },
+    "require_sandbox": {
+      "type": "boolean",
+      "title": "Require an sbx sandbox",
+      "description": "Refuse to run outside a Docker sbx sandbox.",
+      "default": true
+    }
+  }
+}

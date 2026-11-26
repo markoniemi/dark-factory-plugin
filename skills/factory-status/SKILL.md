@@ -1,0 +1,21 @@
+---
+name: factory-status
+description: Use when asked what the factory is doing, what is waiting on a human, or for the state of the backlog. Read-only summary of docs/tasks by status. Changes nothing.
+---
+
+# Factory status
+
+Read-only. Read `docs/tasks/Tasks.md` and each task file's frontmatter (the task
+file is the source of truth for `status`; the brackets only mirror it).
+
+Print two groups:
+
+**Waiting on the factory** — `planning`, `planned`, `in_progress`,
+`changes_requested`, and `approved` (to land).
+
+**Waiting on a human** — `draft` (set `planning` or `planned`), `in_review`
+(review it, then `approved` or `changes_requested`), and an `approved` task whose
+request is open but not merged.
+
+One line each: `<id> [<status>, <priority>] — <what happens next>`. Finished
+(`done`, `cancelled`) tasks are counted, not listed. Do not edit any file.
