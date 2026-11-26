@@ -10,6 +10,10 @@ factory does every other transition.
 | `/dark-factory:run-factory` | One pass: advances agent-owned transitions, stops at human gates and at the first failure |
 | `/dark-factory:factory-status` | Read-only: what is waiting on the factory, what on a human |
 
+Full reference: [docs/DarkFactory.md](docs/DarkFactory.md) — who owns which
+transition, configuration, the three unattended triggers, and what the factory
+does not solve.
+
 ## Install
 
 Requires the `task` plugin.

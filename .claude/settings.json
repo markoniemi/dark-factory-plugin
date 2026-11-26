@@ -1,0 +1,34 @@
+{
+  "extraKnownMarketplaces": {
+    "task-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "markoniemi/task-plugin"
+      }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "dark-factory-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "markoniemi/dark-factory-plugin"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "task@task-plugin": true,
+    "caveman@caveman": true,
+    "ponytail@ponytail": true,
+    "dark-factory@dark-factory-plugin": true
+  }
+}
