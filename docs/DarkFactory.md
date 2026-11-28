@@ -21,7 +21,7 @@ needs no permission model of its own.
 | :- | :- |
 | `draft` → `planning` / `planned` | Human: deciding a task is worth doing |
 | `planning` → `planned` | Factory: writes the plan |
-| `planned` → `in_progress` → `in_review` | Factory: code, tests, docs, `## How to review` |
+| `planned` → `in_progress` → `in_review` | Factory: code, tests, docs, the AI review, `## How to review` |
 | `in_review` → `approved` / `changes_requested` | Human: reads the diff |
 | `changes_requested` → `in_review` | Factory: fixes what the review asked |
 | `approved` → `done` | Factory: merges the branch, or waits for the host to merge the request |
@@ -59,13 +59,15 @@ change arrives as a reviewable request, and the factory never merges its own.
 With it off, the factory commits on the task branch and a human reads the branch
 instead.
 
-Two settings belong to this plugin (`/plugin` → configure, or
+Four settings belong to this plugin (`/plugin` → configure, or
 `claude plugin configure dark-factory`):
 
 | Option | Default | Means |
 | :- | :- | :- |
 | `max_tasks_per_run` | 3 | The most tasks one pass may advance |
 | `require_sandbox` | on | Refuse to run outside a container sandbox |
+| `review_skill` | `auto` | Which reviewer reads the factory's own work before `in_review`. `off` skips the phase; any other value is a skill or slash command invoked verbatim |
+| `review_rounds` | 2 | The most review-and-fix cycles one task may run |
 
 ## The two skills
 
@@ -82,6 +84,39 @@ history.
 
 What a pass never does: start a `draft`, set `approved` or `cancelled`, merge a
 pull request, or revert, reset and force-push.
+
+## The AI review
+
+Nothing read the factory's work before a human did, so every typo arrived at the
+human gate. The factory therefore reviews its own diff on the way into
+`in_review` — from `in_progress` and from `changes_requested` alike. It is a step
+inside a transition the factory already owns, **not** a new status: the `task`
+protocol owns the statuses, and `in_review` → `approved` is still a human's.
+
+Which reviewer runs is `review_skill`, `auto` by default, and `auto` takes the
+first one installed:
+
+1. a `code-review` skill — the built-in `/code-review`, or the project's own;
+2. the project's own `review` or `test` skill;
+3. `ponytail:ponytail-review`;
+4. none of them → the factory reads the diff itself against the task's plan.
+
+So the phase works with no extra plugin installed, and a project that has a
+reviewer it trusts gets that one. A reviewer that errors falls back to the fourth
+option instead of stopping the pass.
+
+What happens to a finding depends on the task it came from:
+
+| Finding | What the factory does |
+| :- | :- |
+| In the task's scope | Fixes it, commits, and re-reviews — at most `review_rounds` cycles (2 by default) |
+| Out of the task's scope | Leaves the code alone and records it in the task file for the human |
+| Still open when the rounds run out | Sets `in_review` anyway, with the finding recorded: the human decides at the gate |
+
+Each round is one line in the task file's `## AI review` section — the reviewer,
+the count, what was fixed in which commit, what was left — so the human reading
+the gate sees what the machine already caught. An unfixed finding never stops a
+pass; a failing test or build met while fixing one still does.
 
 ## Run it unattended
 
@@ -127,9 +162,11 @@ choice to run the factory on your own machine.
 
 ## What it does not solve
 
-* **Review is still yours.** The factory writes `## How to review` into each task
-  file, but nothing checks that anybody followed it. A status reaching `approved`
-  is the only signal.
+* **Review is still yours.** The AI review is a pre-filter: it catches what a
+  reviewer skill catches and writes down what it left, and it never sets
+  `approved`. The factory writes `## AI review` and `## How to review` into each
+  task file, but nothing checks that anybody followed them. A status reaching
+  `approved` is the only signal.
 * **A plan is only as good as the backlog entry.** Two lines of description give
   a two-line plan.
 * **It stops rather than guesses.** A missing answer in a plan, a dirty tree, a

@@ -41,8 +41,8 @@ Only transitions the protocol gives to the agent:
 | Status | Action |
 | :- | :- |
 | `planning` | write the plan, set `planned`, stop on that task |
-| `planned` | implement, tests, docs, `## How to review`, set `in_review` |
-| `changes_requested` | fix what the review asked, set `in_review` |
+| `planned` | implement, tests, docs, AI review, `## How to review`, set `in_review` |
+| `changes_requested` | fix what the review asked, AI review, set `in_review` |
 | `approved` | land it as `approved` → `done` says |
 | `in_progress` | a task left half-done: continue it |
 
@@ -52,9 +52,51 @@ Only transitions the protocol gives to the agent:
   human's. A `draft`, `in_review` or `cancelled` task is skipped, not nudged.
 * Merge a request on the host. With `create_pull_request` on, `approved` →
   `done` stops at "not merged yet".
+* Set `approved` because the AI review found nothing. The AI review is a
+  pre-filter, and the human gate is unchanged.
 * Revert, reset or force-push.
 * Pick up a backlog entry that has no `file:` line — that is `next-task`, and no
   human has given it a status beyond `draft`.
+
+## The AI review
+
+The factory reads its own work before a human does. This is a **step inside** the
+transition that reaches `in_review`, not a status and not a transition: the
+protocol owns those, and `in_review` → `approved` stays a human's. Run it on
+every route into `in_review`, from `in_progress` and from `changes_requested`,
+after the code, tests and documentation are committed and before the status is
+set.
+
+Skip it when `review_skill` is `off`, and when the task committed no code — a
+decision record has no diff to review.
+
+1. **Pick the reviewer.** `review_skill` (user config, default `auto`) names it.
+   Any value but `auto` and `off` is a skill or slash command, invoked verbatim.
+   `auto` takes the first of these that exists:
+   1. a `code-review` skill — the built-in `/code-review`, or a project's own;
+   2. a project's own `review` or `test` skill;
+   3. `ponytail:ponytail-review`;
+   4. none installed → review the diff yourself: read the task file's plan and
+      description, read `git diff main...<branch>` (the task's commits on `main`
+      when there is no branch), and list findings.
+
+   A reviewer that is missing or errors falls back to 1.4; it does not stop the
+   pass. Name the reviewer that ran in the report.
+2. **Triage** every finding against the task file's plan and description.
+   * In scope → fix it, and commit on the task branch (`main` with
+     `create_branch` off).
+   * Out of scope → leave the code alone and record the finding in the task file,
+     so the human sees it at the gate. Do not add a backlog entry for it: entering
+     new work is a human's.
+3. **Repeat** at most `review_rounds` times (user config, default 2), so the fixes
+   are reviewed too. In-scope findings still open when the rounds run out do **not**
+   stop the pass: set `in_review` with them recorded and let the human decide at the
+   gate. An unfixed finding is a review result, not a build failure — a failing test
+   or build met while fixing is a failure, and stops the pass as always.
+4. **Record it** in the task file as a `## AI review` section above
+   `## How to review`: one line per round naming the reviewer, how many findings,
+   what was fixed and in which commit, and what was left out of scope. Zero
+   findings is also a line, so the section exists whenever the phase ran.
 
 ## The pass
 

@@ -56,3 +56,42 @@ Priorities: `high` | `medium` | `low`.
 ---
 
 ## Backlog
+
+### review [done, high]
+
+file: [review.md](review.md)
+
+- dark factory requires ai based review phase
+- should review use a review, test or ponytail-review skill if it exists
+
+### pull-request url [draft, medium]
+
+- factory creates pull-requests, need url for prs
+
+### use agents [draft, medium]
+
+- factory will probably use agents. Should there be a config for using agents? Or should that config be in task-plugin?
+
+### different reviewers [draft, low]
+
+
+### merge master [draft, medium]
+
+When the factory is running, it may be necessary to merge from master before the review. This could be a config.
+
+### CI/CD url [draft, medium]
+
+If there is CI/CD, its result must be part of review. Need url and auth method.
+
+### Sonar url [draft, medium]
+
+If there is sonarqube, its result must be part of review. Need url and auth method.
+
+### run single task [draft, medium]
+
+For testing it might be usefult to be able to run single task. Do we need a skill for that, or is it possible to use /run-factory and name the task to complete?
+
+### init skill [draft, medium]
+
+- Init skill that reads config values from project files or asks them from user.
+- Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found? 

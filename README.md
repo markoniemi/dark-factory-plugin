@@ -28,6 +28,8 @@ Requires the `task` plugin.
 * Refuses to run outside a container sandbox, and fails closed when it cannot
   tell (`require_sandbox`, default on).
 * At most `max_tasks_per_run` tasks per pass (default 3); stops at first failure.
+* Reviews its own diff before `in_review` (`review_skill`, `review_rounds`) and
+  records what it fixed and what it left.
 * Never sets `approved`, `cancelled` or leaves `draft`; never merges a pull request.
 * Recommended: `create_branch: true` and `create_pull_request: true` in `Tasks.md`.
 
