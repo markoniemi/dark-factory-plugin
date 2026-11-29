@@ -72,7 +72,7 @@ to carry — and an uncommitted change is a dirty tree, which the next pass refu
 at its own pre-flight. A pass that meets `commit_state_changes: false` stops and
 says so.
 
-Three settings belong to this plugin (`/plugin` → configure, or
+Four settings belong to this plugin (`/plugin` → configure, or
 `claude plugin configure dark-factory`):
 
 | Option | Default | Means |
@@ -80,6 +80,35 @@ Three settings belong to this plugin (`/plugin` → configure, or
 | `max_tasks_per_run` | 3 | The most tasks one pass may advance |
 | `review_skill` | `auto` | Which reviewer reads the factory's own work before `in_review`. `off` skips the phase; any other value is a skill or slash command invoked verbatim |
 | `review_rounds` | 2 | The most review-and-fix cycles one task may run |
+| `pr_host_url` | empty | The host where requests are created and tracked, when `origin` is not it. Empty derives the host from `origin`, as the protocol does today |
+
+### Where a request lives
+
+The protocol opens the request, not the factory: with `create_pull_request` on it
+reads `origin`, drives `gh` for a GitHub remote or `glab` for a GitLab one, and
+writes the URL into the task file as a `pr:` line. Both skills then quote that
+line — the pass report and `factory-status` each append ` — <url>` — so a cron log
+or a `/loop` transcript says where the review is waiting instead of making a human
+open the task file.
+
+The URL is always the one the host wrote. Neither skill builds a URL from the
+remote or from `pr_host_url`, because a guessed URL is worse than none.
+
+`pr_host_url` exists for the repository whose `origin` is not the review host: a
+mirror, a self-hosted instance under another name, a Bitbucket repository pushed
+to from somewhere else. It is tracking information and a refusal, never a second
+way to create a request — a factory that passed its own host to `gh` would be
+adding a rule the protocol does not have.
+
+**Bitbucket cannot be driven yet.** The protocol's host reference knows `gh` and
+`glab` and nothing else, so adding Bitbucket is a change to `task`, not to this
+plugin. Until it lands, a `pr_host_url` naming a host neither tool drives makes
+the factory stop that task at `in_progress` and name the URL as the place to open
+the request by hand.
+
+Authentication is out of scope. A token has to reach `gh` or `glab` inside the
+container; how it gets there is the caller's business, and this plugin says
+nothing about it.
 
 ## The two skills
 

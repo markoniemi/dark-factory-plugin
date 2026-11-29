@@ -97,7 +97,7 @@ commit first, then run the pass with a clean tree.
 Decide where the narrowed rule belongs: this plugin's pre-flight, or upstream in
 `task`, which owns the mirror rule the narrowing leans on.
 
-### pull-request url [planned, medium]
+### pull-request url [done, medium]
 
 file: [pull-request-url.md](pull-request-url.md)
 

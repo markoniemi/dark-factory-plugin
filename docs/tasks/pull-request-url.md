@@ -1,6 +1,6 @@
 ---
 id: pull-request-url
-status: planned
+status: done
 priority: medium
 kind: task
 branch: task/pull-request-url
@@ -110,3 +110,61 @@ exercises it.
    host to `gh` would be adding a rule to the protocol it promises not to add.
    Accept that, or should the factory pass `--repo` to `gh` when `pr_host_url`
    disagrees with the remote?
+
+### answers, second round
+
+2. one key.
+
+Questions 1 and 3 went unanswered before implementation, so both were built as
+the plan proposed: the factory refuses cleanly and names the URL for a human when
+the host cannot be driven, and it never passes its own host to `gh`. Changing
+either is a few lines of skill text. No task was entered in the `task` repository
+for the Bitbucket half — entering work there is a human's.
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, first in the resolution order),
+  run at `low` on `main...task/pull-request-url`. 0 findings:
+  "Docs/config-only diff (README, DarkFactory.md, plugin.json, two SKILL.md
+  files). No executable logic changed; the new `pr_host_url` setting and the
+  reporting/refusal instructions are internally consistent across both skills."
+  Nothing fixed, nothing left out of scope. No second round, because there were
+  no fixes to re-review.
+
+## How to review
+
+Nothing is pushed (`create_pull_request: false`), so the work is the branch
+`task/pull-request-url`, one commit. Five files.
+
+1. `git diff main...task/pull-request-url -- plugins/dark-factory/skills/run-factory/SKILL.md`
+   — the new **Where a request lives** section, and three changes in **Report**:
+   a `pr:` line is quoted as `<id>: <from> → <to> — <url>`; the URL is read from
+   the task file and never built; `create_pull_request` on with no `pr:` line
+   says so. Check nothing instructs the factory to open a request or to pass its
+   own host to `gh`.
+2. `git diff main...task/pull-request-url -- plugins/dark-factory/skills/factory-status/SKILL.md`
+   — the appended ` — <url>`, and the skill still read-only.
+3. `git diff main...task/pull-request-url -- plugins/dark-factory/.claude-plugin/plugin.json`
+   — `pr_host_url`, default empty. It parses and there are four keys:
+
+   ```
+   git show task/pull-request-url:plugins/dark-factory/.claude-plugin/plugin.json |
+     ConvertFrom-Json | Select-Object -ExpandProperty userConfig |
+     Get-Member -MemberType NoteProperty
+   ```
+
+   Run here on the working tree before the branch switch:
+   `max_tasks_per_run`, `pr_host_url`, `review_rounds`, `review_skill`.
+4. `git diff main...task/pull-request-url -- docs/DarkFactory.md README.md` — the
+   fourth configuration row, the **Where a request lives** section (including the
+   Bitbucket paragraph and auth being out of scope), and one README guardrail
+   bullet.
+
+**Not run, and it cannot be run here.** This repository has
+`create_pull_request: false`, so no task file ever gets a `pr:` line and nothing
+in it exercises the quoting, the refusal or the missing-`pr:` report line. Proving
+it needs `dark-factory-demo` with `create_pull_request: true`, `gh`
+authenticated, and `--plugin-dir` pointed at this working tree: run one task to
+`in_review` and check the report line carries the same URL as the task file's
+`pr:` line. The refusal path needs a `pr_host_url` on a Bitbucket host, which no
+`gh`/`glab` can drive.
