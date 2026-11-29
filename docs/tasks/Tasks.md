@@ -103,21 +103,54 @@ file: [pull-request-url.md](pull-request-url.md)
 
 - factory creates pull-requests, need url for prs
 
+### feature: review signals [planning, medium]
+
+Today one thing reads the factory's work before a human does: the AI review, one
+reviewer resolved from `review_skill`. CI results, a Sonar verdict and a second
+reviewer are all the same missing idea — **something other than the human has an
+opinion about this branch, and the factory should carry it to the gate.** Planned
+separately they would each invent their own configuration; this entry settles the
+shape once.
+
+In scope:
+
+- **The signal schema.** What a signal is (a kind, where it lives, how it is
+  read), and where the list of them is configured.
+- **A list of reviewers**, which is `review_skill` becoming many instead of one.
+  The resolution order and `review_rounds` already exist; this extends them.
+
+Two questions the plan must answer, because no existing task has:
+
+- **Auth.** `pull-request url` ruled authentication out of scope and was right to:
+  `gh` and `glab` hold their own credentials outside the factory. A CI or Sonar
+  API call does not, so the factory would hold a token. That answer cannot be
+  inherited.
+- **Gate or record?** The AI review's precedent is that an unfixed finding still
+  reaches `in_review` with the finding written down, and only a failing test or
+  build stops a pass. Does a red CI run follow that, or block? This decides
+  whether signals are informational or a gate, which is the whole design.
+
+Out of scope: the signal kinds themselves. `CI/CD url` and `Sonar url` follow
+once the schema exists.
+
 ### CI/CD url [planning, medium]
 
 If there is CI/CD, its result must be part of review. Need url and auth method.
 
+Depends on `review signals`: this is one signal kind slotted into the schema that
+task settles. Plan it after that one, or it invents a configuration the schema
+then contradicts.
+
 ### Sonar url [planning, medium]
 
-If there is sonarqube, its result must be part of review. Need url and auth method.
+If there is sonarqube, its result must be part of review. Need url and auth
+method.
+
+Depends on `review signals`, for the same reason as `CI/CD url`.
 
 ### merge master [planning, medium]
 
 When the factory is running, it may be necessary to merge from master before the review. This could be a config.
-
-### different reviewers [planning, low]
-
-- should the be a list of different reviewers? 
 
 ### use agents [planning, low]
 
