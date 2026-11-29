@@ -8,68 +8,105 @@ branch: task/pull-request-url
 
 - factory creates pull-requests, need url for prs
 
+### answers
+
+1. user can add a url to gh, glab or bitlocker where pr is created/tracked
+2. gh auth is out of scope
+
 # Implementation Plan
 
-## What already exists, and what is missing
+Rewritten after answer 1. The first plan read "need url for prs" as surfacing the
+`pr:` line the protocol already writes; the answer asks for a URL a human can
+**configure**, naming where requests are created and tracked, with Bitbucket
+alongside GitHub and GitLab. Both halves are kept below, because the configured
+URL is useless if nothing ever shows it.
 
-The protocol owns pull request creation: with `create_pull_request` on,
-`in_progress` → `in_review` opens the request as the `task` plugin's
-`references/host.md` describes (`gh pr create` on a GitHub remote, `glab mr
-create` on a GitLab one) and writes the URL into the task file as a `pr:` line
-under the frontmatter. The host is read from `git remote get-url origin`, so no
-URL has to be configured anywhere.
+## What the protocol already does, and where it ends
 
-What is missing is **surfacing** it. An unattended pass writes the URL into a task
-file and then reports `<id>: in_progress → in_review`, so a human watching a log —
-or reading a `/loop` transcript, or a cron mail — has to open the task file to
-find out where the review is. That is the gap this task closes: the factory's two
-outputs, the pass report and `factory-status`, carry the URL.
+With `create_pull_request` on, the `task` protocol opens the request itself: it
+reads `git remote get-url origin`, uses `gh` for a `github.com` remote and `glab`
+for a GitLab one, and writes the URL into the task file as a `pr:` line. Its
+host reference knows those two tools and nothing else.
+
+So three things are missing, and only the first two belong to this plugin:
+
+* **Nothing shows the URL.** A pass reports `<id>: in_progress → in_review` and
+  `factory-status` lists the task, neither naming where the review is. A human
+  reading a cron log or a `/loop` transcript has to open the task file.
+* **The host is guessed from the remote.** A repository whose `origin` is not the
+  review host — a mirror, a self-hosted instance under a different name, a
+  Bitbucket repository pushed to from a GitHub fork — has no way to say so.
+* **Bitbucket cannot be driven at all**, because the protocol's host reference
+  has no entry for it. Adding one is a change to `task`, not to this plugin.
 
 ## Steps
 
-1. **The pass report** — in
-   `plugins/dark-factory/skills/run-factory/SKILL.md`, the **Report** section:
-   a task whose transition reached `in_review` or whose task file has a `pr:`
-   line reports `<id>: <from> → <to> — <url>`. No `pr:` line (requests off, or
-   nothing pushed) → the line stays as it is today. The URL is read from the task
-   file, never constructed from the remote: the host wrote it, and a guessed URL
-   is worse than none.
-2. **`factory-status`** — in
-   `plugins/dark-factory/skills/factory-status/SKILL.md`, the
-   **Waiting on a human** group appends ` — <url>` to a task that has a `pr:`
-   line, so the read-only view answers "where do I review this" without opening
-   a file. The skill stays read-only.
-3. **A request that was not opened** — `create_pull_request` is on and the
-   transition reached `in_review` but no `pr:` line exists: the protocol reports
-   the missing or unauthenticated `gh`/`glab` and stays where it is, so this is
-   already a stopped pass. Add one line to the report rules naming it, so a log
-   says "no request opened" rather than falling silent.
-4. **Documentation** — `docs/DarkFactory.md`: one line in the pass description
-   saying the report carries the request URL, and a line in the
-   `create_pull_request` paragraph that `gh` or `glab` must be installed and
-   authenticated inside the sandbox for the URL to exist at all. `README.md`: the
-   guardrail bullet about never merging a request gains the URL mention.
+1. **Configuration** — add one key to
+   `plugins/dark-factory/.claude-plugin/plugin.json` `userConfig`:
+   `pr_host_url`, string, default empty. Empty means what happens today: the
+   protocol derives the host from `origin`. A value is the base URL of the host
+   where requests are created and tracked, such as `https://github.example.com`
+   or `https://bitbucket.org/acme/widgets`.
+2. **What the factory does with it** — the factory does not open requests, so the
+   key is not a second way to create one. It is used for two things, both inside
+   `run-factory`:
+   * **Tracking.** The URL is reported, and it is what the factory names when it
+     has to say where a review is waiting.
+   * **Refusing cleanly.** When `pr_host_url` names a host the protocol cannot
+     drive — anything that is neither a `gh` nor a `glab` host — the factory says
+     so before it starts the transition that would open a request, names the
+     configured URL as the place a human must open it by hand, and leaves the
+     task `in_progress`. It never invents a request or falls back to a local
+     merge.
+3. **Surface the URL in the pass report** — `## Report` in
+   `plugins/dark-factory/skills/run-factory/SKILL.md`: a task whose task file has
+   a `pr:` line reports `<id>: <from> → <to> — <url>`. The URL comes from the
+   task file, never constructed from the remote or from `pr_host_url`, because
+   the host wrote it and a guessed URL is worse than none. No `pr:` line, the
+   line stays as it is today.
+4. **Surface it in `factory-status`** —
+   `plugins/dark-factory/skills/factory-status/SKILL.md`: the **Waiting on a
+   human** group appends ` — <url>` for a task with a `pr:` line, so the
+   read-only view answers "where do I review this". The skill stays read-only.
+5. **Say when no request was opened** — `create_pull_request` is on, the
+   transition reached `in_review`, and no `pr:` line exists: the protocol already
+   stops on a missing or unauthenticated `gh`/`glab`, so add one report line
+   naming it rather than letting a pass fall silent.
+6. **Documentation** — `docs/DarkFactory.md`: `pr_host_url` in the configuration
+   table, and a paragraph in the `create_pull_request` area saying the protocol
+   creates the request from the remote, that `pr_host_url` names where requests
+   live when the remote does not, and that Bitbucket needs upstream support
+   before the factory can open anything there. `README.md`: one line.
+7. **Authentication is out of scope** (answer 2). The documentation says a token
+   must reach `gh` or `glab` inside the container and says nothing about how.
 
 ## Verification
 
-Markdown only, so nothing to unit test. The real proof needs a remote and a
-request: run a task through `in_progress` → `in_review` in `dark-factory-demo`
-with `create_pull_request: true` and `gh` authenticated, and check the pass report
-line carries the same URL as the task file's `pr:` line. This repository runs with
-`create_pull_request: false`, so nothing here exercises it.
+Markdown and JSON only, so nothing to unit test. `plugin.json` parses, and
+`pr_host_url` appears among its options:
+
+```
+Get-Content plugins\dark-factory\.claude-plugin\plugin.json -Raw | ConvertFrom-Json |
+  Select-Object -ExpandProperty userConfig | Get-Member -MemberType NoteProperty
+```
+
+Behaviour needs a remote and a request: in `dark-factory-demo`, with
+`create_pull_request: true` and `gh` authenticated, run one task to `in_review`
+and check the report line carries the same URL as the task file's `pr:` line.
+This repository runs with `create_pull_request: false`, so nothing here
+exercises it.
 
 ## Open questions
 
-1. **Is surfacing what the entry means?** The plan reads "need url for prs" as the
-   report and status needing the URL. Two other readings: a configurable host URL
-   for a self-hosted GitHub or GitLab (`gh`/`glab` already handle that through
-   their own config), or writing the URLs into a log file the factory appends to.
-   Which did you mean?
-2. **Auth is a sandbox matter** — a token has to reach the container for `gh` to
-   work. The plan only documents that. Should this task also say *how* (mounted
-   `gh` config, `GH_TOKEN` in the sandbox environment), or is that the
-   `CI/CD url` task's territory?
-
-###
-1. user can add a url to gh, glab or bitlocker where pr is created/tracked
-2. gh auth is out of scope
+1. **Bitbucket** — the factory cannot open a request there until `task`'s host
+   reference learns `bb`/the Bitbucket API. Step 2 makes the factory refuse
+   cleanly and name the URL for a human. Is that the wanted behaviour for now,
+   and should a task be entered in the `task` repository for the upstream half?
+2. **One key or two?** `pr_host_url` carries both "which host" and "where". The
+   alternative is `pr_host` (`github` | `gitlab` | `bitbucket`) plus
+   `pr_host_url`, which is more explicit and more to configure. One is proposed.
+3. **Does the URL ever override the remote for creation?** The plan says no: the
+   protocol creates requests from `origin`, and a factory that passed its own
+   host to `gh` would be adding a rule to the protocol it promises not to add.
+   Accept that, or should the factory pass `--repo` to `gh` when `pr_host_url`
+   disagrees with the remote?
