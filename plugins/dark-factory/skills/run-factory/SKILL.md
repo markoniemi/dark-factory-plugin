@@ -18,7 +18,20 @@ the protocol disagree, the protocol wins.
 
 1. **Clean tree.** `git status --short` must show nothing but untracked files. A
    dirty tree → stop and report it.
-2. Read `docs/tasks/Tasks.md` and each task file's frontmatter.
+2. Read `docs/tasks/Tasks.md` and each task file's frontmatter, on `main` and
+   nowhere else. `main` is the state — the protocol's **Where the state lives**
+   says so, and says that nothing reads another branch's task file. Do not go
+   looking for one.
+3. **`commit_state_changes` must be on.** It is the key that keeps the state on
+   `main`, and off it leaves a status change uncommitted, which is a dirty tree,
+   which step 1 refuses on the next pass. A pass therefore cannot work a backlog
+   whose `Tasks.md` says `commit_state_changes: false`: stop and report it, as
+   with a dirty tree.
+
+Writing follows from the same rule: the code is committed on the task branch, and
+the task file — its `status`, its `## AI review` and its `## How to review` — plus
+the backlog brackets are committed on `main`. The protocol says how; this is only
+the reminder that a branch holds no part of the state.
 
 ## What the factory may do
 
@@ -26,7 +39,7 @@ Only transitions the protocol gives to the agent:
 
 | Status | Action |
 | :- | :- |
-| `planning` | write the plan, set `planned`, stop on that task |
+| `planning` | write the plan, set `plan_review`, stop on that task |
 | `planned` | implement, tests, docs, AI review, `## How to review`, set `in_review` |
 | `changes_requested` | fix what the review asked, AI review, set `in_review` |
 | `approved` | land it as `approved` → `done` says |
@@ -34,15 +47,24 @@ Only transitions the protocol gives to the agent:
 
 ## What the factory never does
 
-* `draft` → anything, `in_review` → `approved`, any `cancelled`. Those are a
-  human's. A `draft`, `in_review` or `cancelled` task is skipped, not nudged.
+* `draft` → anything, `plan_review` → `planned` or `planning`, `in_review` →
+  `approved`, any `cancelled`. Those are a human's. A `draft`, `plan_review`,
+  `in_review` or `cancelled` task is skipped, not nudged.
+* Implement a task sitting at `plan_review`. Reaching `planned` is what says a
+  human read the plan, and the pass that wrote the plan is not the one that
+  clears it.
 * Merge a request on the host. With `create_pull_request` on, `approved` →
   `done` stops at "not merged yet".
 * Set `approved` because the AI review found nothing. The AI review is a
   pre-filter, and the human gate is unchanged.
 * Revert, reset or force-push.
-* Pick up a backlog entry that has no `file:` line — that is `next-task`, and no
-  human has given it a status beyond `draft`.
+* Pick up an entry no human has blessed: `draft`, or brackets that name no status
+  at all. **A missing `file:` line is not that signal.** An entry whose status is
+  one of the factory's with no task file yet is picked up like any other:
+  `/task:task <name>` creates the task file from the entry and then runs the
+  transition, which is the protocol's own second step. Judging by the `file:`
+  line instead of the status is what made a pass do nothing on a backlog of
+  `planning` entries.
 
 ## The AI review
 
@@ -71,9 +93,9 @@ decision record has no diff to review.
 2. **Triage** every finding against the task file's plan and description.
    * In scope → fix it, and commit on the task branch (`main` with
      `create_branch` off).
-   * Out of scope → leave the code alone and record the finding in the task file,
-     so the human sees it at the gate. Do not add a backlog entry for it: entering
-     new work is a human's.
+   * Out of scope → leave the code alone and record the finding in the task file
+     on `main`, so the human sees it at the gate. Do not add a backlog entry for
+     it: entering new work is a human's.
 3. **Repeat** at most `review_rounds` times (user config, default 2), so the fixes
    are reviewed too. In-scope findings still open when the rounds run out do **not**
    stop the pass: set `in_review` with them recorded and let the human decide at the
@@ -92,24 +114,29 @@ decision record has no diff to review.
    case-insensitively, an unambiguous partial match being enough. No match, or
    two → stop and say which, because guessing which task to run unattended is
    worse than doing nothing. A named task the factory does not own (`draft`,
-   `in_review`, `cancelled`) is not nudged: say which gate it waits at and stop.
+   `plan_review`, `in_review`, `cancelled`) is not nudged: say which gate it
+   waits at and stop.
    `max_tasks_per_run` is not consulted — a named run is one task.
 2. **No argument?** Order candidates: `high` before `medium` before `low`, then
    backlog order, and take at most `max_tasks_per_run` (user config, default 3).
+   An entry counts as a candidate when its status is one of the factory's,
+   whether or not it has a task file yet.
 3. For each candidate, run the transition from the table by following
    `/task:task <name>`.
 4. **Stop the whole pass** at the first failing test, failed build or git error.
    Leave that task as it is, say what failed, and do not try the next task.
 5. Each task's work is committed as the protocol says before the next one starts.
 
-The pre-flight is the same either way: a named run still proves its sandbox and
-still refuses a dirty tree.
+The pre-flight is the same either way: a named run still refuses a dirty tree.
 
 ## Report
 
 End with one line per task touched — `<id>: <from> → <to>` — then one line listing
 tasks that are waiting on a human and the gate each waits at. Nothing moved →
 say "nothing to do" and list those waiting tasks.
+
+Every status in the report is `main`'s, which is the only copy read, so a human
+reading `main` after a pass sees exactly what the pass acted on.
 
 A named run reports the same line for the one task. A named task with no
 transition for the factory to make says so: the gate it waits at, or that it is

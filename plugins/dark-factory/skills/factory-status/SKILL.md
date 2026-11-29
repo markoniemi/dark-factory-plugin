@@ -8,14 +8,19 @@ description: Use when asked what the factory is doing, what is waiting on a huma
 Read-only. Read `docs/tasks/Tasks.md` and each task file's frontmatter (the task
 file is the source of truth for `status`; the brackets only mirror it).
 
+Read `main`'s copy and nothing else: `main` is the state, and the protocol's
+**Where the state lives** says nothing reads another branch's task file. A branch
+carries the work, not the status.
+
 Print two groups:
 
 **Waiting on the factory** — `planning`, `planned`, `in_progress`,
 `changes_requested`, and `approved` (to land).
 
-**Waiting on a human** — `draft` (set `planning` or `planned`), `in_review`
-(review it, then `approved` or `changes_requested`), and an `approved` task whose
-request is open but not merged.
+**Waiting on a human** — `draft` (set `planning` or `planned`), `plan_review`
+(read the plan, then `planned` or `planning`), `in_review` (review it, then
+`approved` or `changes_requested`), and an `approved` task whose request is open
+but not merged.
 
 One line each: `<id> [<status>, <priority>] — <what happens next>`. Finished
 (`done`, `cancelled`) tasks are counted, not listed. Do not edit any file.

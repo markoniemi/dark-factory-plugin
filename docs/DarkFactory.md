@@ -20,15 +20,21 @@ needs no permission model of its own.
 | Transition | Who |
 | :- | :- |
 | `draft` → `planning` / `planned` | Human: deciding a task is worth doing |
-| `planning` → `planned` | Factory: writes the plan |
+| `planning` → `plan_review` | Factory: writes the plan |
+| `plan_review` → `planned` / `planning` | Human: reads the plan |
 | `planned` → `in_progress` → `in_review` | Factory: code, tests, docs, the AI review, `## How to review` |
 | `in_review` → `approved` / `changes_requested` | Human: reads the diff |
 | `changes_requested` → `in_review` | Factory: fixes what the review asked |
 | `approved` → `done` | Factory: merges the branch, or waits for the host to merge the request |
 | any → `cancelled` | Human |
 
-So a human's whole job is two columns of a backlog file: give a `draft` a status,
-and read what comes back at `in_review`.
+So a human's whole job is one column of a backlog file: give a `draft` a status,
+accept a plan at `plan_review`, and read what comes back at `in_review`. Each of
+the three is one word in the brackets.
+
+The two gates that clear the factory's own work are deliberately not the
+factory's: a plan it wrote is cleared at `plan_review`, and code it wrote is
+cleared at `in_review`. Nothing it sets is also a clearance to go on.
 
 ## Install
 
@@ -51,6 +57,7 @@ The protocol's own configuration lives in the frontmatter of the project's
 create_branch: true
 create_pull_request: true
 squash_on_merge: true
+commit_state_changes: true
 ---
 ```
 
@@ -58,6 +65,12 @@ squash_on_merge: true
 change arrives as a reviewable request, and the factory never merges its own.
 With it off, the factory commits on the task branch and a human reads the branch
 instead.
+
+`commit_state_changes: true` is **required**, not recommended, and it is the
+protocol's default. Off, a status change is left uncommitted for a later commit
+to carry — and an uncommitted change is a dirty tree, which the next pass refuses
+at its own pre-flight. A pass that meets `commit_state_changes: false` stops and
+says so.
 
 Three settings belong to this plugin (`/plugin` → configure, or
 `claude plugin configure dark-factory`):
@@ -84,8 +97,35 @@ error. It ends with one line per task it touched (`<id>: <from> → <to>`) and o
 line per task waiting on a human, so the log of a long run reads as the factory's
 history.
 
-What a pass never does: start a `draft`, set `approved` or `cancelled`, merge a
-pull request, or revert, reset and force-push.
+What a pass never does: start a `draft`, clear a `plan_review`, set `approved` or
+`cancelled`, merge a pull request, or revert, reset and force-push.
+
+A backlog entry needs no task file to be picked up. The status in its brackets is
+the whole signal: give an entry `planning` and the next pass creates its task
+file and plans it. `/task:init` and the `task` plugin's `next-task` skill still
+create task files when a human wants one made by hand; nothing waits for them.
+
+## Where task state lives
+
+**`main` is the state.** With `commit_state_changes: true` a task file and its
+backlog brackets live on `main` at every transition, and a task branch carries
+work only — it never writes `Tasks.md` or a task file. The protocol's **Where the
+state lives** is the rule; this section only says what it means for a pass.
+
+It means the pre-flight reads one copy. A pass reads `main`, which is where it
+already reads the backlog, and writes the status there too: the code is committed
+on the branch, then `main` gets the status, the brackets, `## AI review` and
+`## How to review` — the sections that describe the branch rather than living in
+it. Nothing reads another branch's task file, so there are never two copies to
+reconcile and the merge has nothing to resolve in `docs/tasks/`.
+
+For a human reviewing with requests off, the work to read is the branch diff and
+the status to set is on `main`. Typing `approved` into a branch's copy of the task
+file is not heard, because nothing reads it.
+
+This was once the other way round: the factory read a branch's copy, on the
+grounds that review happens on the branch. The protocol settled it the other way
+in `task` 0.12.0, and this plugin follows the protocol.
 
 ## The AI review
 

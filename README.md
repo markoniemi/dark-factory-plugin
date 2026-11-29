@@ -2,8 +2,8 @@
 
 A plugin that runs the [`task`](https://github.com/markoniemi/task-plugin) plugin's
 backlog unattended. Humans keep the gates the task protocol already reserves for
-them (`draft` → `planning`/`planned`, `in_review` → `approved`, `cancelled`); the
-factory does every other transition.
+them (`draft` → `planning`/`planned`, `plan_review` → `planned`, `in_review` →
+`approved`, `cancelled`); the factory does every other transition.
 
 | Skill | Does |
 | :- | :- |
@@ -28,8 +28,11 @@ Requires the `task` plugin.
 * At most `max_tasks_per_run` tasks per pass (default 3); stops at first failure.
 * Reviews its own diff before `in_review` (`review_skill`, `review_rounds`) and
   records what it fixed and what it left.
-* Never sets `approved`, `cancelled` or leaves `draft`; never merges a pull request.
-* Recommended: `create_branch: true` and `create_pull_request: true` in `Tasks.md`.
+* Never sets `planned`, `approved` or `cancelled`, never leaves `draft`, never
+  merges a pull request. The plan it writes stops at `plan_review` for you.
+* Reads the state on `main` only — a branch carries work, not status.
+* Required: `commit_state_changes: true` in `Tasks.md`, which keeps the state on
+  `main`. Recommended: `create_branch: true` and `create_pull_request: true`.
 
 ## Running it unattended
 
