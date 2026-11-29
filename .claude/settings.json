@@ -17,12 +17,6 @@
         "source": "github",
         "repo": "DietrichGebert/ponytail"
       }
-    },
-    "dark-factory-plugin": {
-      "source": {
-        "source": "github",
-        "repo": "markoniemi/dark-factory-plugin"
-      }
     }
   },
   "enabledPlugins": {

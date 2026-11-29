@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "dark-factory",
-      "source": "./",
+      "source": "./plugins/dark-factory",
       "description": "Runs the task backlog unattended: /dark-factory:run-factory and /dark-factory:factory-status.",
       "category": "workflow"
     }
