@@ -16,27 +16,9 @@ the protocol disagree, the protocol wins.
 
 ## Before anything
 
-1. **Sandbox check.** Unattended work does not run on a human's own machine.
-   Unless `require_sandbox` is `false` (plugin user config), prove you are inside
-   a container sandbox. Any one of these is proof:
-
-   ```sh
-   env | grep -Eq '^(SBX|SANDBOX)'            # sbx sets its own variables
-   test -f /.dockerenv                        # container filesystem marker
-   grep -Eq 'docker|containerd' /proc/1/cgroup
-   ```
-
-   **Fail closed.** No proof, or the checks cannot run at all because the shell is
-   a Windows or macOS host shell, → name the check that failed and stop. Do not
-   reason past it: a human who wants a host run sets `require_sandbox` to `false`
-   on purpose.
-
-   Which variable sbx sets depends on its version, so when the first check is the
-   only one that could apply and it finds nothing, report that instead of
-   assuming either answer.
-2. **Clean tree.** `git status --short` must show nothing but untracked files. A
+1. **Clean tree.** `git status --short` must show nothing but untracked files. A
    dirty tree → stop and report it.
-3. Read `docs/tasks/Tasks.md` and each task file's frontmatter.
+2. Read `docs/tasks/Tasks.md` and each task file's frontmatter.
 
 ## What the factory may do
 

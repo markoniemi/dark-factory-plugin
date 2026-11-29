@@ -25,8 +25,6 @@ Requires the `task` plugin.
 
 ## Guardrails
 
-* Refuses to run outside a container sandbox, and fails closed when it cannot
-  tell (`require_sandbox`, default on).
 * At most `max_tasks_per_run` tasks per pass (default 3); stops at first failure.
 * Reviews its own diff before `in_review` (`review_skill`, `review_rounds`) and
   records what it fixed and what it left.
@@ -35,7 +33,7 @@ Requires the `task` plugin.
 
 ## Running it unattended
 
-Inside an sbx sandbox:
+Best inside a container — recommended, not enforced:
 
 * Interactive: `/loop 30m /dark-factory:run-factory`
 * Headless: `claude -p "/dark-factory:run-factory"` from cron or a shell loop

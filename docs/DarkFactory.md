@@ -59,13 +59,12 @@ change arrives as a reviewable request, and the factory never merges its own.
 With it off, the factory commits on the task branch and a human reads the branch
 instead.
 
-Four settings belong to this plugin (`/plugin` → configure, or
+Three settings belong to this plugin (`/plugin` → configure, or
 `claude plugin configure dark-factory`):
 
 | Option | Default | Means |
 | :- | :- | :- |
 | `max_tasks_per_run` | 3 | The most tasks one pass may advance |
-| `require_sandbox` | on | Refuse to run outside a container sandbox |
 | `review_skill` | `auto` | Which reviewer reads the factory's own work before `in_review`. `off` skips the phase; any other value is a skill or slash command invoked verbatim |
 | `review_rounds` | 2 | The most review-and-fix cycles one task may run |
 
@@ -123,8 +122,8 @@ pass; a failing test or build met while fixing one still does.
 
 ## Run it unattended
 
-Repetition is the caller's job, and there are three ways to do it — all inside a
-sandbox:
+Repetition is the caller's job, and there are three ways to do it — all of them
+best inside a container:
 
 | Trigger | Command | Good for |
 | :- | :- | :- |
@@ -140,28 +139,6 @@ while true; do
   sleep 1800
 done
 ```
-
-## Why the sandbox is not optional
-
-Agents running unattended run without permission prompts — that is the point of
-unattended work, and the reason it does not belong on your own machine. A
-container sandbox is the boundary: the agent sees the project directory and a
-network policy you chose, and nothing else. [Docker
-Sandboxes](https://docs.docker.com/ai/sandboxes/) (`sbx`) is one such sandbox, and
-it starts Claude Code as `claude --dangerously-skip-permissions`.
-
-`run-factory` therefore checks before it does anything, and **fails closed**. Any
-one of these is proof of a sandbox:
-
-```sh
-env | grep -Eq '^(SBX|SANDBOX)'
-test -f /.dockerenv
-grep -Eq 'docker|containerd' /proc/1/cgroup
-```
-
-No proof — including a host shell where none of the checks can run — and the pass
-stops before it reads the backlog. Turning `require_sandbox` off is a deliberate
-choice to run the factory on your own machine.
 
 ## What it does not solve
 
