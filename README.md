@@ -7,7 +7,7 @@ factory does every other transition.
 
 | Skill | Does |
 | :- | :- |
-| `/dark-factory:run-factory` | One pass: advances agent-owned transitions, stops at human gates and at the first failure |
+| `/dark-factory:run-factory [task]` | One pass: advances agent-owned transitions, stops at human gates and at the first failure. With a task name, that one task only |
 | `/dark-factory:factory-status` | Read-only: what is waiting on the factory, what on a human |
 
 Full reference: [docs/DarkFactory.md](docs/DarkFactory.md) — who owns which

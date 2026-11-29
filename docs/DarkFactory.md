@@ -73,7 +73,10 @@ Four settings belong to this plugin (`/plugin` → configure, or
 
 * `/dark-factory:factory-status` — read-only. What waits on the factory, what
   waits on a human. Changes nothing.
-* `/dark-factory:run-factory` — one pass.
+* `/dark-factory:run-factory` — one pass. Given a task name,
+  `/dark-factory:run-factory <task>` advances that one task and nothing else,
+  which is how a single change is tested without waiting for a whole pass. The
+  pre-flight and the report are the same; `max_tasks_per_run` does not apply.
 
 A pass is deliberately small. It takes the highest-priority actionable tasks, up
 to `max_tasks_per_run`, advances each by one transition, commits as the protocol

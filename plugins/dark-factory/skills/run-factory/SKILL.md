@@ -5,6 +5,10 @@ description: Use when asked to run the factory, work the backlog unattended, or 
 
 # Run factory
 
+ARGUMENTS: with no argument, a pass works the backlog. With one, the argument
+names the **only** task the pass may touch — the way to push a single task along,
+or to test a change without waiting for a whole pass.
+
 One pass of the dark factory. It drives the `task` plugin; it adds no rules of its
 own to the protocol. Read the protocol first: `/task:task` (the `task:task` skill)
 holds the statuses, the task file shape and the transitions. When this skill and
@@ -100,15 +104,31 @@ decision record has no diff to review.
 
 ## The pass
 
-1. Order candidates: `high` before `medium` before `low`, then backlog order.
-2. Take at most `max_tasks_per_run` (user config, default 3). For each, run the
-   transition from the table by following `/task:task <name>`.
-3. **Stop the whole pass** at the first failing test, failed build or git error.
+1. **Named a task?** Then it is the only candidate. Match the argument the way the
+   protocol's `/task:task` matches it: against the `Tasks.md` headings whole and
+   with the kind prefix stripped, and against the task file names,
+   case-insensitively, an unambiguous partial match being enough. No match, or
+   two → stop and say which, because guessing which task to run unattended is
+   worse than doing nothing. A named task the factory does not own (`draft`,
+   `in_review`, `cancelled`) is not nudged: say which gate it waits at and stop.
+   `max_tasks_per_run` is not consulted — a named run is one task.
+2. **No argument?** Order candidates: `high` before `medium` before `low`, then
+   backlog order, and take at most `max_tasks_per_run` (user config, default 3).
+3. For each candidate, run the transition from the table by following
+   `/task:task <name>`.
+4. **Stop the whole pass** at the first failing test, failed build or git error.
    Leave that task as it is, say what failed, and do not try the next task.
-4. Each task's work is committed as the protocol says before the next one starts.
+5. Each task's work is committed as the protocol says before the next one starts.
+
+The pre-flight is the same either way: a named run still proves its sandbox and
+still refuses a dirty tree.
 
 ## Report
 
 End with one line per task touched — `<id>: <from> → <to>` — then one line listing
 tasks that are waiting on a human and the gate each waits at. Nothing moved →
 say "nothing to do" and list those waiting tasks.
+
+A named run reports the same line for the one task. A named task with no
+transition for the factory to make says so: the gate it waits at, or that it is
+already `done`.
