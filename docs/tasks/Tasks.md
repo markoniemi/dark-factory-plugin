@@ -2,7 +2,7 @@
 create_branch: true
 create_pull_request: false
 squash_on_merge: true
-commit_state_changes: false
+commit_state_changes: true
 ---
 
 # Task Backlog
@@ -15,8 +15,15 @@ The frontmatter above is this project's configuration. `create_branch` decides
 whether a task may have its own branch; `create_pull_request` decides whether
 reaching `in_review` opens a pull request on GitHub, or a merge request on GitLab;
 `squash_on_merge` decides whether merging a task branch squashes it into one
-commit. The first two are ceilings: `false` takes the thing away from every task,
-whatever else is written down. Edit them here and the next task follows them.
+commit; `commit_state_changes` decides whether a status change is a commit of its
+own, and with it whether the task file and these brackets live on `main` or
+travel with the work on a branch. The first two are ceilings: `false` takes the
+thing away from every task, whatever else is written down. Edit them here and the
+next task follows them.
+
+`commit_state_changes: true` is what the factory requires, and it is why `main`
+can be read as the state: a branch carries work only. A pass refuses a backlog
+that has it off.
 
 Entry format: `### [<kind>: ]<short title> [<status>, <priority>]` plus a short
 explanation. Once the AI has created the task file, it adds a `file: <link>` line
@@ -40,9 +47,11 @@ Statuses:
 
 * `draft` - written down, not planned yet.
 * `planning` - a human asked the AI to plan it.
-* `planned` - cleared to implement. Either a plan is written and waiting for a
-  human to verify it, or you set `planned` yourself **with no plan** in the task
-  file, which waives the plan and tells the AI to go straight to the code.
+* `plan_review` - the AI wrote a plan and is waiting for you to accept it. Set
+  `planned` to accept it, or `planning` to send it back for a rewrite.
+* `planned` - cleared to implement, and only ever set by you: from `plan_review`
+  once you accepted the plan, or straight from `draft` **with no plan** in the
+  task file, which waives planning and tells the AI to go straight to the code.
 * `in_progress` - the AI is implementing it.
 * `in_review` - the implementation is ready, waiting for review.
 * `changes_requested` - review asked for changes.
@@ -58,65 +67,37 @@ Priorities: `high` | `medium` | `low`.
 
 ## Backlog
 
-### review [done, high]
+### bug: the clean tree rule deadlocks on backlog edits [cancelled, high]
 
-file: [review.md](review.md)
+file: [the-clean-tree-rule-deadlocks-on-backlog-edits.md](the-clean-tree-rule-deadlocks-on-backlog-edits.md)
 
-- dark factory requires ai based review phase
-- should review use a review, test or ponytail-review skill if it exists
+The pre-flight refuses a dirty tree, and a human's status change lives in
+`docs/tasks/Tasks.md`, so the edit that tells the factory what to do is the edit
+that stops it. Every pass then reports the same one-line diff and moves nothing
+until a human commits by hand — which is not unattended.
 
-### bug: task state is invisible from main [draft, high]
+The rule has four reasons, and only the first survives for a backlog edit:
 
-A task's status commit goes where the work lives — the task branch — while the
-backlog the factory reads lives on `main`. With `create_pull_request: false`
-nothing is pushed either, so between `in_progress` and the merge the two never
-meet: `main` still says `planned` for a task that is `in_review`, and the next
-pass would implement it a second time. Reviewing on the branch makes it worse,
-because that is where a human sets `approved` and the factory never looks there.
+1. **Branch switching** — lazy branches mean a checkout mid-pass, and
+   uncommitted changes either ride along into the task branch or make git refuse
+   the checkout and kill the pass. This one is real.
+2. **Commit contamination** — a factory commit would carry edits it did not
+   write. The factory commits by explicit pathspec, not `git commit -a`, so this
+   does not apply to a file it never names.
+3. **False review claims** — `## How to review` says the work is the branch diff.
+   A backlog status flip is not work; it is input.
+4. **Nobody is watching** — failing early is cheap. True, but failing on the
+   human's own instruction is not failing early, it is refusing to start.
 
-Two halves, and the task has to decide where each belongs (this plugin, or
-upstream in `task`):
+So narrow it: dirty **outside** `docs/tasks/` stops the pass as it does today;
+dirty **inside** `docs/tasks/` is the human's status input, which the backlog
+mirror rule already says to read and work from — commit those edits as their own
+commit first, then run the pass with a clean tree.
 
-- **Writing** — when the factory reaches `in_review`, the status and the backlog
-  brackets should also be visible on `main`, so a pass reading `main` knows the
-  task is at a human gate and skips it.
-- **Reading** — before touching a task that names a branch, the factory should
-  read that branch's task file and brackets (and the pull request, when requests
-  are on), because that is where the human's `approved` or `changes_requested`
-  lands.
+Decide where the narrowed rule belongs: this plugin's pre-flight, or upstream in
+`task`, which owns the mirror rule the narrowing leans on.
 
-Found by running two passes: `run single task` and `remove require sbx` both sat
-at `in_review` on their branches while `main` read `planned`, and the human's
-`approved` was only in the branches' brackets.
-
-### bug: fileless entries never run [planned, high]
-
-`run-factory` says it never picks up a backlog entry without a `file:` line,
-because "no human has given it a status beyond `draft`". That reason is wrong: a
-human can set an entry to `planning` or `planned` and the entry still has no task
-file until something creates one. The literal rule therefore makes a pass do
-nothing, whatever statuses the backlog carries â€” the factory is idle for a reason
-only visible in its own skill text. The gate should be the **status**, not the
-`file:` line: a `planning` or `planned` entry with no task file is the protocol's
-own case 2, which creates the file and continues.
-
-- Found by running `/dark-factory:run-factory` on this repository's backlog, where
-  all nine open entries were `planning` with no task file.
-- Decide what `next-task` is still for once the pass creates missing task files.
-
-### run single task [done, high]
-
-file: [run-single-task.md](run-single-task.md)
-
-For testing it might be usefult to be able to run single task. Do we need a skill for that, or is it possible to use /run-factory and name the task to complete?
-
-### remove require sbx [done, high]
-
-file: [remove-require-sbx.md](remove-require-sbx.md)
-
-- sbx is not in the scope of dark-factory-plugin.ca
-
-### pull-request url [planning, medium]
+### pull-request url [planned, medium]
 
 file: [pull-request-url.md](pull-request-url.md)
 
@@ -146,4 +127,5 @@ When the factory is running, it may be necessary to merge from master before the
 
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
+
 
