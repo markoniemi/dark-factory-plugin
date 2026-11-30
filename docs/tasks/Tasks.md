@@ -202,7 +202,7 @@ Out of scope: merging anything. The factory never merges a request, and nothing
 here changes that.
 
 
-### location of review [plan_review, high]
+### location of review [in_progress, high]
 
 file: [location-of-review.md](location-of-review.md)
 

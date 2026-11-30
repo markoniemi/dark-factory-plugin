@@ -1,6 +1,6 @@
 ---
 id: location-of-review
-status: plan_review
+status: in_progress
 priority: high
 kind: task
 branch: task/location-of-review
