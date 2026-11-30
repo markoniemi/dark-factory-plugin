@@ -38,7 +38,7 @@ matters because it is where the duplication lives.
 
 ### Must fix
 
-1. **The `pr_host_url` refusal never happens** (`run-factory/SKILL.md:144-149`)
+1. **The `pr_host_url` refusal never happens** (`run-factory/SKILL.md:145-149`)
    - **What this is:** `pr_host_url` is a setting naming the host where pull
      requests live. The skill says that when it names a host the tools cannot
      drive — Bitbucket, today — the factory must stop the task at `in_progress`
@@ -58,7 +58,7 @@ matters because it is where the duplication lives.
      sets `pr_host_url` to a Bitbucket URL expecting a clean stop gets a pull
      request opened on GitHub instead.
 
-2. **`pr_host_url` is told to be both used and never used** (`run-factory/SKILL.md:143` and `:166-169`)
+2. **`pr_host_url` is told to be both used and never used** (`run-factory/SKILL.md:143-144` and `:161-169`)
    - **What this is:** the "Tracking" bullet says `pr_host_url` is the host the
      factory names when it has to say where a review is waiting and the task
      file has no `pr:` line to quote.
@@ -140,7 +140,7 @@ matters because it is where the duplication lives.
      | Rule | Where it is written |
      | :- | :- |
      | Where a request lives | `run-factory` 132-154, `DarkFactory` 85-111, `factory-status` 28-30, `README` 34-36, `plugin.json` `pr_host_url` |
-     | The AI review | `run-factory` 72-107, `DarkFactory` 159-190, `README` 29-30 |
+     | The AI review | `run-factory` 69-107, `DarkFactory` 159-190, `README` 29-30 |
      | Where state lives | `run-factory` 21-34, `factory-status` 11-13, `DarkFactory` 137-157 |
      | What the factory never does | `run-factory` 50-67, `DarkFactory` 129-130, `README` 31-33 |
 
@@ -197,7 +197,7 @@ matters because it is where the duplication lives.
 
 ### Nice to have
 
-9. **`docs/tasks/Tasks.md` has no trailing newline** (`Tasks.md:167`)
+9. **`docs/tasks/Tasks.md` has no trailing newline** (`docs/tasks/Tasks.md`, last line)
    - **What this is:** the last line of the backlog ends without a line break.
    - **Problem:** git reports `\ No newline at end of file` and every future
      entry's diff touches the last existing line as well as adding its own.
