@@ -237,3 +237,86 @@ stays open, and the first round's doubt about that entry's scope stands.
    questions already answered and only auth left. A schema designed before its
    home is known gets redesigned. If instead the two should be one task, this
    entry's content folds into that one and this file goes `cancelled`.
+
+Questions 1 and 2 were answered in the second round above and are implemented.
+Question 3 is still open and was deliberately not decided here: it is about which
+*entry* does the next piece of work, and entering or folding a backlog entry is a
+human's.
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, first in the resolution order),
+  run at `low` on `main...task/location-of-review`. 0 findings: "Docs/config-only
+  change; no runtime logic in the diff." Nothing fixed, nothing left out of
+  scope. No second round, because there were no fixes to re-review.
+
+## How to review
+
+One commit on `task/location-of-review`, five files. The change deletes a
+setting, deletes the text that could never run, and writes one rule in one place.
+
+1. **See the shape of it.**
+
+   ```
+   git diff main...task/location-of-review --stat
+   ```
+
+   Five files, 67 insertions, 44 deletions: `plugin.json`, both `SKILL.md`,
+   `docs/DarkFactory.md`, `README.md`.
+
+2. **The key is gone and the manifest still parses.** Run on the branch:
+
+   ```
+   git show task/location-of-review:plugins/dark-factory/.claude-plugin/plugin.json |
+     ConvertFrom-Json | Select-Object -ExpandProperty userConfig |
+     Get-Member -MemberType NoteProperty | Select-Object -ExpandProperty Name
+   ```
+
+   Three names — `max_tasks_per_run`, `review_rounds`, `review_skill` — where
+   there were four.
+
+3. **Nothing live still refers to it.** Every remaining mention of `pr_host_url`
+   is a record, not an instruction: two in `docs/DarkFactory.md` that say the
+   option existed in 0.4.0 and was removed in 0.5.0, and the rest in
+   `docs/SkillSize.md` and three task files, which are history.
+
+   ```
+   git grep -n pr_host_url task/location-of-review -- README.md docs plugins
+   ```
+
+4. **The cut.** `git diff main...task/location-of-review -- plugins/dark-factory/skills/run-factory/SKILL.md`
+   — **Where a request lives** goes from 23 lines to 5. Check that what is left
+   still says the protocol opens the request and the factory does not, and that
+   nothing instructs the factory to refuse by name or to quote a configured host.
+   The `## Report` and `factory-status` lines lose "or from `pr_host_url`" and
+   keep "never constructed from the remote".
+
+5. **The rule.** `git diff main...task/location-of-review -- docs/DarkFactory.md`
+   — the new `### Which plugin owns a setting`: two tests, a table applying them
+   to the four settings that existed, the CI/Sonar two-column table, and the
+   record-not-gate paragraph. It is written **only** there — not in either skill
+   and not in `README.md` — because finding 6 of `docs/SkillSize.md` is that four
+   rules live in five copies. Check that claim holds: `README.md` loses a clause
+   and gains nothing.
+
+6. **Judge the rule by its own table.** It clears `max_tasks_per_run`,
+   `review_skill` and `review_rounds`, and condemns `pr_host_url`. If you
+   disagree with the rule, that row is where to argue: it is the only evidence
+   offered that the rule predicts anything.
+
+**Not run, and not done.**
+
+* Nothing exercises a pull request host here, and nothing needs to: the change
+  removes a setting rather than adding behaviour. The `pr:` line, the report URL
+  and `factory-status` are untouched and were proved working by request #1.
+* No entry was opened in the `task` repository for the host override the rule
+  says belongs upstream. Entering work there is a human's.
+* CI and Sonar are only *assigned* here, not implemented. `CI/CD url` and
+  `Sonar url` remain their own entries, now knowing whose configuration they
+  extend and that a request-carried check needs no configuration at all.
+* `docs/SkillSize.md` is deliberately left alone although findings 1, 2 and 9 are
+  now fixed. It is a dated snapshot of commit `8ed9eb0` and says so in its first
+  line; editing it would make it a worse record, not a better one.
+* Your own settings never set `pr_host_url`, so no dead value is left behind in
+  `~/.claude/settings.json`. The one dead option there is still `require_sandbox`,
+  which is finding 10 and outside this repository.
