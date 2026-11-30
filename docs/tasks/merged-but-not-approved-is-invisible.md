@@ -1,10 +1,12 @@
 ---
 id: merged-but-not-approved-is-invisible
-status: in_progress
+status: in_review
 priority: medium
 kind: bug
 branch: bug/merged-but-not-approved-is-invisible
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/3
 
 Finding 11, found while landing `reduce skill size` and not in that task's
 report, which was already merged. A human merged request #1 on the host before
