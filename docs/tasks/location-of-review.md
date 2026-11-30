@@ -1,10 +1,12 @@
 ---
 id: location-of-review
-status: in_progress
+status: in_review
 priority: high
 kind: task
 branch: task/location-of-review
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/2
 
 - is location of ci, pr, sonar in scope of factory plugin? or is it in scope of task-plugin?
 
