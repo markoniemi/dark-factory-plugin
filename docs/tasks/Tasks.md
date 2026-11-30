@@ -161,7 +161,7 @@ When the factory is running, it may be necessary to merge from master before the
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
-### reduce skill size [in_progress, high]
+### reduce skill size [in_review, high]
 
 file: [reduce-skill-size.md](reduce-skill-size.md)
 

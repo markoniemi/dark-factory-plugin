@@ -1,10 +1,12 @@
 ---
 id: reduce-skill-size
-status: in_progress
+status: in_review
 priority: high
 kind: task
 branch: task/reduce-skill-size
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/1
 
 - run ponytail plugin on code, write a report
 - add to report how to shorten skill texts, use caveman plugin?
