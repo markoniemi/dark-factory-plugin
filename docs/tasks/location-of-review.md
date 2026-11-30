@@ -177,6 +177,40 @@ and inside a transition, while CI and Sonar are asynchronous, remote and arrive
 after it. One abstraction over both would have to hide that difference, and the
 table above says the difference is the design.
 
+### answers, second round — the split, settled
+
+`pr_host_url` belongs to `task`. CI and Sonar belong to `dark-factory`.
+
+One correction to the unit: **"URL" is the wrong thing to own for CI and Sonar**,
+because whether a URL exists at all depends on `create_pull_request`.
+
+| | `create_pull_request: true` | `create_pull_request: false` |
+| :- | :- | :- |
+| CI / Sonar URL | **no key exists** — the checks hang off the request and `gh pr checks` reads them | one URL per system, plus a token → `dark-factory` |
+| Who reads the result | `dark-factory` | `dark-factory` |
+
+So two separable things, both landing here: **the key**, needed only in the right
+column, and **the reading and reporting**, needed in both. Ownership of a key and
+ownership of the reading can differ — `task` could read `gh pr checks` at
+`approved` → `done` while owning no CI setting, because with a request there is
+no setting to own. That is why the rewrite says "who reads what, when" and not
+"who owns which key": a key-ownership table cannot express the left column, where
+the useful answer is "no key, and the factory still does the reading".
+
+This settles two of the three open questions below:
+
+* **Question 1 — `pr_host_url`:** the first option. Delete it from
+  `plugins/dark-factory/.claude-plugin/plugin.json`, cut the dead refusal and
+  tracking text from `run-factory` (findings 1 and 2 of `docs/SkillSize.md`) and
+  the reference from `factory-status`. A `task` entry for a real host override is
+  a human's to enter upstream; nothing here opens one.
+* **Question 2 — gate or record:** record. The status a CI failure would gate is
+  a human's, and the verdict arrives after the transition that would have been
+  gated has already happened.
+
+Question 3 — whether this comes before `feature: review signals` or replaces it —
+stays open, and the first round's doubt about that entry's scope stands.
+
 ## Open questions
 
 1. **What happens to `pr_host_url`?** It shipped in 0.4.0 and does nothing.
