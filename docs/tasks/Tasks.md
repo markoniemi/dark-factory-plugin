@@ -202,6 +202,8 @@ Out of scope: merging anything. The factory never merges a request, and nothing
 here changes that.
 
 
-### location of review [planning, high]
+### location of review [plan_review, high]
+
+file: [location-of-review.md](location-of-review.md)
 
 - is location of ci, pr, sonar in scope of factory plugin? or is it in scope of task-plugin?
