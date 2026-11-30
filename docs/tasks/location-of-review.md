@@ -87,6 +87,96 @@ Get-Content plugins\dark-factory\.claude-plugin\plugin.json -Raw | ConvertFrom-J
 
 three names, not four.
 
+### answers, first round
+
+Three questions, and the first one defeats part of the plan above.
+
+**Does `task` need sonar and ci?** With `create_pull_request: true`, it needs
+**no configuration at all**. The checks are attached to the request the protocol
+already created, and the tool it already drives reads them:
+
+```
+gh pr checks <branch>          # glab ci status, on GitLab
+```
+
+Verified here: `gh pr checks 1` exits 1 with "no checks reported on the
+'task/reduce-skill-size' branch", because this repository has no CI. The command
+is right; there is nothing for it to report.
+
+That removes the premise of the plan's test 2. I argued a human using `task` by
+hand would not configure a CI URL, and concluded CI therefore belongs to the
+factory. The real reason they would not configure one is better: **with a request
+there is nothing to configure.** No URL, and no new secret either — `gh` and
+`glab` already hold the credentials, which is the same reason
+`pull-request url` could rule authentication out of scope.
+
+So the location question splits on something the plan never mentioned:
+
+| | Config needed | Auth needed | Who can read it |
+| :- | :- | :- | :- |
+| `create_pull_request: true` | none | none — `gh`/`glab` already authenticated | anything that can run `gh` |
+| `create_pull_request: false` | URL per system | yes, a token the factory would hold | only something given that token |
+
+The second row is the one `CI/CD url` and `Sonar url` were written for, and it is
+the row that carries every hard question. The first row is nearly free.
+
+**Who reads them, when, and what happens if they fail?** Timing is the whole
+answer, and it is why a configuration table was the wrong shape to think in.
+CI starts at the push and takes minutes; the protocol's `in_progress` →
+`in_review` sequence pushes, opens the request, writes the `pr:` line and sets
+the status without pausing. **At the moment `in_review` is set, the checks are
+pending, not green and not red.** Nothing can read a verdict synchronously
+without waiting for one.
+
+Four readers, each at a different time:
+
+| Who | When | What a failure does |
+| :- | :- | :- |
+| The factory, running tests locally | before the push, inside `planned` → `in_review` | stops the pass. Existing rule, no new config, no waiting |
+| The factory, reading the request's checks | on a later pass, while the task sits at `in_review` | reported on that task's line. It **cannot** move the status: `in_review` → `changes_requested` is a human's |
+| A human | at the `in_review` gate | sets `changes_requested`; the factory then fixes it. Existing path |
+| The protocol, at `approved` → `done` | before deleting the branch | nothing new. The host gates its own merge, and merging is the human's |
+
+Two consequences:
+
+* **The cheap reader is the second row, and it is the same shape as finding 11**
+  (`bug: merged but not approved is invisible`). Both are "a pass walks past an
+  `in_review` task with a `pr:` line and never asks the host anything". One
+  `gh pr view`/`gh pr checks` answers both. That argues the two tasks share an
+  implementation even though they were entered separately.
+* **A failing CI run is the same class of thing as a failing test**, and the
+  protocol already stops a pass on a failing test. The difference is only where
+  it ran. So CI that merely repeats what a local test run would have said is
+  latency, not information: it earns its place for what cannot run locally —
+  several platforms, integration environments, secret-bearing jobs — and Sonar
+  earns its place by being a different analysis, not a slower test.
+
+**Should we write use cases from both perspectives?** Yes, and for a reason
+worth stating: every disagreement above is about **timing** — when the result
+exists, and who is standing there when it does. A configuration table hides
+timing, which is how `pr_host_url` shipped as a key nobody reads. A use case
+cannot hide it.
+
+So the rewritten plan should lead with timelines, not with ownership: one per row
+of the reader table, for `create_pull_request` on and off, each saying what is
+known at that instant and what the reader may do about it. Ownership then falls
+out of the timelines instead of being argued from first principles.
+
+**What this does to the plan above.** The rule — a setting belongs to the plugin
+whose text acts on it — survives, and still condemns `pr_host_url`. What does not
+survive is the three-row table that assigned CI and Sonar to this plugin: with a
+request there is no setting to assign, and the question becomes who *reads* the
+checks, which is a different question with a different answer. Open question 2
+(gate or record) is answered for the with-request case: **record**, because the
+status it would gate is a human's and the verdict arrives after the transition
+has already happened.
+
+It also casts doubt on `feature: review signals` as scoped. That entry treats CI,
+Sonar and a second reviewer as one idea. But the AI review is synchronous, local
+and inside a transition, while CI and Sonar are asynchronous, remote and arrive
+after it. One abstraction over both would have to hide that difference, and the
+table above says the difference is the design.
+
 ## Open questions
 
 1. **What happens to `pr_host_url`?** It shipped in 0.4.0 and does nothing.
