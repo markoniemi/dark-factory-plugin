@@ -1,0 +1,162 @@
+---
+id: merged-but-not-approved-is-invisible
+status: plan_review
+priority: medium
+kind: bug
+branch: bug/merged-but-not-approved-is-invisible
+---
+
+Finding 11, found while landing `reduce skill size` and not in that task's
+report, which was already merged. A human merged request #1 on the host before
+setting `approved`, and nothing noticed: the work was on `main`, the task file
+still said `in_review`, and the branch still existed locally and on `origin`.
+
+Why it matters. The task can sit at `in_review` for good. `factory-status` keeps
+printing it under **Waiting on a human** with no hint that the merge already
+happened, so the one gate left looks like real work instead of a formality. The
+branch is never cleaned up either, because `approved` → `done` is what deletes
+it. An unattended factory then reports a human gate that a human believes they
+already cleared.
+
+The cheap half. `factory-status` already reads the task file's `pr:` line, so
+one `gh pr view <branch> --json state` per `in_review` task with a request turns
+"waiting on you" into "merged, set `approved`". That stays read-only and changes
+no status.
+
+Two questions the plan must answer:
+
+- **Report, or act?** Setting `approved` is a human's, so reporting is the
+  conservative answer — but then the branch cleanup waits on a human too, and
+  the whole point of `approved` → `done` was that the factory does it. Decide
+  whether a merged request lets a pass skip the gate, or only say the gate is
+  stale.
+- **Whose rule is it?** This plugin's `factory-status`, or upstream in `task`,
+  which owns `approved` → `done` and the host reference the check would use.
+  Same split the clean-tree task hit.
+
+Out of scope: merging anything. The factory never merges a request, and nothing
+here changes that.
+
+# Implementation Plan
+
+## The real bug is more general than the symptom
+
+The entry describes one case. The mechanism behind it is one sentence: **nothing
+ever asks the host about a task sitting at `in_review`.** A pass walks past such
+a task, prints it under **Waiting on a human**, and never looks at the request
+whose URL is already in the task file.
+
+Three things are invisible for that one reason, and the merge is only the first:
+
+1. The request is **already merged**, so the gate a human is being asked to clear
+   is one they believe they cleared. This is finding 11.
+2. The request's **checks are red or green**, which `location of review` settled
+   is this plugin's to read — and with `create_pull_request` on it needs no
+   configuration, because the checks hang off the request and `gh pr checks`
+   reads them with credentials `gh` already holds.
+3. The request was **closed without merging**, which means the work was rejected
+   on the host while the task file still says a human is thinking about it.
+
+So the fix is one step in both skills — *ask the host about an `in_review` task's
+request* — and this task implements it for case 1, in a shape that case 2 can
+extend without redesign. It does not implement case 2; `CI/CD url` and
+`Sonar url` own that.
+
+## Answering the entry's two questions
+
+**Report, not act.** The tempting argument for acting is that merging is itself a
+deliberate human act, and a stronger one than typing `approved`: a human who
+merged has accepted the work *and* landed it. The argument fails on **who**. A
+merge can come from anyone with write access, from an auto-merge rule configured
+months earlier, from a bot, or from another agent. The protocol's `approved`
+means *the human who owns this backlog accepted this work*. Inferring it from a
+merge imports the host's permission model into the backlog's gate, and the
+factory would then be able to pass a human gate by reading a remote.
+
+So a merged request makes the factory **say so, loudly**, and nothing else. The
+branch cleanup stays in `approved` → `done` where it is: deleting it early would
+leave that transition with nothing to delete and would spread one job over two
+places.
+
+**Whose rule is it? This plugin's** — and the rule `location of review` just
+wrote decides it rather than being argued afresh. A setting, or a behaviour,
+belongs to the plugin whose text acts on it:
+
+* The **reading and reporting** happens in `factory-status`'s output and in a
+  pass report. Both are this plugin's; `task` has neither.
+* No **protocol rule changes**, because the answer is "report". Had the answer
+  been "act", a transition would have changed and the work would have moved
+  upstream to `task`. The two questions were coupled all along: report ⇒ here,
+  act ⇒ upstream.
+* `task` keeps its own host query at `approved` → `done`, which is unaffected.
+
+## Steps
+
+1. **State the reading once, in `docs/DarkFactory.md`** — a short subsection next
+   to `### Which plugin owns a setting`: a task at `in_review` whose task file
+   has a `pr:` line gets one host query per pass, what is asked, what is done
+   with each answer, and that a failed query changes nothing. One home, because
+   both skills need it and finding 6 of `docs/SkillSize.md` is that four rules
+   live in five copies.
+2. **`factory-status`** — in the **Waiting on a human** group, an `in_review`
+   task with a `pr:` line appends the request's state:
+   * merged → `— merged, set approved` (the loud case: the gate is stale)
+   * closed unmerged → `— closed without merging`
+   * open → unchanged from today, because "open" is what the line already means
+   The skill stays read-only: it writes no file and sets no status.
+3. **`run-factory` `## Report`** — the line listing tasks waiting on a human
+   carries the same suffix, so a cron log or a `/loop` transcript shows a stale
+   gate without anybody opening `factory-status`.
+4. **Query by the URL, not the branch.** `gh pr view <url> --json state` takes
+   the `pr:` line verbatim. The entry above proposes `gh pr view <branch>`, which
+   needs a branch that may already be deleted — and both skills already say never
+   to construct a URL, so using the one the host wrote is the consistent choice.
+   The GitLab equivalent is `glab mr view <url> --output json`, and which tool to
+   use follows the protocol's host reference, not a new rule here.
+5. **Degrade, never stop.** `gh` missing, unauthenticated, rate-limited or
+   offline → print today's line unchanged and say once in the report that the
+   host could not be reached. A pass never stops on it: an unreachable host is
+   not a failing test, and `factory-status` must keep working offline.
+
+## Verification
+
+Markdown only, so nothing to unit test. The host queries are real and can be run
+by hand:
+
+```
+gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/1 --json state
+gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/2 --json state
+```
+
+Both print `MERGED`, so the merged branch of the logic has real data from the two
+requests this repository has. The **open** case is proved by this task's own
+request while it is at `in_review`, and the **closed unmerged** case has no
+example here and will be stated as untested rather than claimed.
+
+The degradation path is testable without breaking anything:
+
+```
+$env:PATH = "C:\Windows\System32"; gh pr view 1 --json state
+```
+
+`gh` not found → the skills must print today's output, not stop.
+
+## Open questions
+
+1. **Is report-only right?** The plan argues yes, on the grounds that a merge
+   can come from anyone with write access while `approved` means the backlog's
+   owner accepted it. The alternative — a merged request lets a pass run
+   `approved` → `done` itself — removes a real annoyance and would have saved
+   two manual steps today. It is also a change to the protocol, so it moves to
+   `task` if you want it.
+2. **May `factory-status` depend on the network?** It is advertised read-only
+   and is currently entirely offline: it reads files. After this it reads files
+   and asks a host. Still read-only, never writing, and degrading when the host
+   is unreachable — but a human running it on a plane now sees a slower, quieter
+   version. Accept, or confine the host query to `run-factory` and leave
+   `factory-status` offline?
+3. **Does this task read the checks too?** `location of review` settled that CI
+   and Sonar reading belongs here and needs no configuration when a request
+   carries them, and this is the step where it would happen. The plan says no:
+   one step, one case, and `CI/CD url` and `Sonar url` extend it. Say so if you
+   would rather have it all at once, since the step is being written either way.

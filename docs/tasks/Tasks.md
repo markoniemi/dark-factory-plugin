@@ -168,7 +168,9 @@ file: [reduce-skill-size.md](reduce-skill-size.md)
 - run ponytail plugin on code, write a report
 - add to report how to shorten skill texts, use caveman plugin?
 
-### bug: merged but not approved is invisible [planning, medium]
+### bug: merged but not approved is invisible [plan_review, medium]
+
+file: [merged-but-not-approved-is-invisible.md](merged-but-not-approved-is-invisible.md)
 
 Finding 11, found while landing `reduce skill size` and not in that task's
 report, which was already merged. A human merged request #1 on the host before
