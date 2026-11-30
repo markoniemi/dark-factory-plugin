@@ -1,6 +1,6 @@
 ---
 id: reduce-skill-size
-status: approved
+status: done
 priority: high
 kind: task
 branch: task/reduce-skill-size
