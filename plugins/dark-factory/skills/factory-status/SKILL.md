@@ -26,5 +26,5 @@ One line each: `<id> [<status>, <priority>] — <what happens next>`. Finished
 (`done`, `cancelled`) tasks are counted, not listed. Do not edit any file.
 
 A task whose task file has a `pr:` line appends ` — <url>`, so the read-only view
-answers "where do I review this". Read the URL from the task file; never build one
-from the remote or from `pr_host_url`.
+answers "where do I review this". Read the URL from the task file; never build
+one from the remote.

@@ -72,7 +72,7 @@ to carry — and an uncommitted change is a dirty tree, which the next pass refu
 at its own pre-flight. A pass that meets `commit_state_changes: false` stops and
 says so.
 
-Four settings belong to this plugin (`/plugin` → configure, or
+Three settings belong to this plugin (`/plugin` → configure, or
 `claude plugin configure dark-factory`):
 
 | Option | Default | Means |
@@ -80,7 +80,6 @@ Four settings belong to this plugin (`/plugin` → configure, or
 | `max_tasks_per_run` | 3 | The most tasks one pass may advance |
 | `review_skill` | `auto` | Which reviewer reads the factory's own work before `in_review`. `off` skips the phase; any other value is a skill or slash command invoked verbatim |
 | `review_rounds` | 2 | The most review-and-fix cycles one task may run |
-| `pr_host_url` | empty | The host where requests are created and tracked, when `origin` is not it. Empty derives the host from `origin`, as the protocol does today |
 
 ### Where a request lives
 
@@ -92,23 +91,69 @@ or a `/loop` transcript says where the review is waiting instead of making a hum
 open the task file.
 
 The URL is always the one the host wrote. Neither skill builds a URL from the
-remote or from `pr_host_url`, because a guessed URL is worse than none.
+remote, because a guessed URL is worse than none.
 
-`pr_host_url` exists for the repository whose `origin` is not the review host: a
-mirror, a self-hosted instance under another name, a Bitbucket repository pushed
-to from somewhere else. It is tracking information and a refusal, never a second
-way to create a request — a factory that passed its own host to `gh` would be
-adding a rule the protocol does not have.
+**Which host can be driven is the protocol's business.** Its host reference knows
+`gh` and `glab` and nothing else, so a repository whose `origin` is Bitbucket
+stops inside the protocol when `create_pull_request` is on; teaching it a third
+host is a change to `task`, not to this plugin.
 
-**Bitbucket cannot be driven yet.** The protocol's host reference knows `gh` and
-`glab` and nothing else, so adding Bitbucket is a change to `task`, not to this
-plugin. Until it lands, a `pr_host_url` naming a host neither tool drives makes
-the factory stop that task at `in_progress` and name the URL as the place to open
-the request by hand.
+A `pr_host_url` option lived here in 0.4.0, meant to name the host for a
+repository whose `origin` is not the review host. It was removed in 0.5.0 because
+nothing read it: the protocol derives the host from `origin` and never consults
+the factory, so the option's one behaviour — refusing a host that cannot be
+driven — could never run. A host override is useful, but it belongs upstream in
+`task`, which is the thing that opens requests. See
+`### Which plugin owns a setting`.
 
 Authentication is out of scope. A token has to reach `gh` or `glab` inside the
 container; how it gets there is the caller's business, and this plugin says
 nothing about it.
+
+### Which plugin owns a setting
+
+**A setting belongs to the plugin whose text acts on it.** Two tests, and they
+have yet to disagree:
+
+1. **Who acts on the value?** A key nothing reads is not configuration, it is a
+   record of an intention.
+2. **Does it still make sense with `task` alone?** This plugin depends on `task`,
+   and `task` must not know the factory exists. So a `task` setting has to be
+   worth setting by a human running `/task:task` by hand.
+
+The rule earns its place by predicting the one mistake already made:
+
+| Setting | Acted on by | Useful with `task` alone | Belongs to |
+| :- | :- | :- | :- |
+| `max_tasks_per_run` | the pass | no — `task` has no pass | this plugin |
+| `review_skill` | the AI review | no — `task` has no review phase | this plugin |
+| `review_rounds` | the AI review | no | this plugin |
+| a pull request host | the protocol, which opens the request | yes | `task` |
+| `pr_host_url` as shipped in 0.4.0 | **nothing** | — | nowhere; removed |
+
+**CI and Sonar are this plugin's, and "URL" is the wrong unit for them.** Whether
+there is a setting at all depends on `create_pull_request`:
+
+| | `create_pull_request: true` | `create_pull_request: false` |
+| :- | :- | :- |
+| The setting | **none.** The checks hang off the request, and `gh pr checks` reads them with the credentials `gh` already holds | one URL per system, and a token the factory would hold |
+| Reading and reporting the result | this plugin | this plugin |
+
+So two separable things, both landing here: the **setting**, needed only in the
+right-hand column, and the **reading**, needed in both. They can part company —
+`task` could read `gh pr checks` at `approved` → `done` while owning no CI
+setting at all, because with a request there is no setting to own.
+
+A failing check **records, it does not gate.** The status it would gate,
+`in_review` → `approved`, is a human's, and the verdict arrives after the
+transition that would have been gated: CI starts at the push, and the protocol
+pushes, opens the request and sets `in_review` without pausing, so the checks are
+pending at that instant. A pass therefore reads them later, on a task already
+sitting at `in_review`, and reports — it cannot move the status.
+
+What a build failure the factory *can* see in time still does is unchanged: a
+test or build that fails while the factory is working stops the pass, as it
+always has.
 
 ## The two skills
 
