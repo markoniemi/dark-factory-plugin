@@ -32,8 +32,7 @@ Requires the `task` plugin.
   merges a pull request. The plan it writes stops at `plan_review` for you.
 * Reads the state on `main` only — a branch carries work, not status.
 * Never opens a pull request itself: the protocol does that from `origin`. Both
-  skills quote the `pr:` line the host wrote, and `pr_host_url` names a host that
-  cannot be driven rather than guessing a URL.
+  skills quote the `pr:` line the host wrote rather than guessing a URL.
 * Required: `commit_state_changes: true` in `Tasks.md`, which keeps the state on
   `main`. Recommended: `create_branch: true` and `create_pull_request: true`.
 

@@ -1,7 +1,7 @@
 {
   "name": "dark-factory",
   "displayName": "dark-factory",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Runs the task plugin's backlog unattended: each pass advances agent-owned transitions and stops at every human gate.",
   "author": { "name": "Marko Niemi", "url": "https://github.com/markoniemi" },
   "homepage": "https://github.com/markoniemi/dark-factory-plugin",
@@ -26,12 +26,6 @@
       "title": "AI review rounds",
       "description": "The most review-and-fix cycles one task may run before in_review is set anyway.",
       "default": 2
-    },
-    "pr_host_url": {
-      "type": "string",
-      "title": "Pull request host URL",
-      "description": "Base URL of the host where pull or merge requests are created and tracked, such as https://github.example.com or https://bitbucket.org/acme/widgets. Empty means the task protocol derives the host from the origin remote, which is what happens today. The factory never opens a request itself: the URL is reported, and a host the protocol cannot drive is refused by name rather than guessed at.",
-      "default": ""
     }
   }
 }

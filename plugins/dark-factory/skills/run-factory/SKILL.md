@@ -133,24 +133,9 @@ The pre-flight is the same either way: a named run still refuses a dirty tree.
 
 The protocol opens the request, not the factory: with `create_pull_request` on it
 reads `origin`, drives `gh` or `glab`, and writes the URL into the task file as a
-`pr:` line. `pr_host_url` (user config, default empty) does not change that.
-Empty means what happens today. A value names the host where requests are created
-and tracked, for a repository whose `origin` is not that host — a mirror, a
-self-hosted instance, a Bitbucket repository pushed to from elsewhere.
-
-The factory uses it for two things, and never to open a request:
-
-* **Tracking.** It is the host the factory names when it has to say where a
-  review is waiting and the task file has no `pr:` line to quote.
-* **Refusing by name.** `pr_host_url` naming a host the protocol cannot drive —
-  anything that is neither a `gh` nor a `glab` host, Bitbucket today — is reported
-  before the transition that would open a request: name the configured URL as the
-  place a human must open it by hand, leave the task `in_progress`, and stop that
-  task. Never invent a request, and never fall back to a local merge.
-
-The factory also never passes its own host to `gh`. Creating a request from
-somewhere other than `origin` is a rule the protocol does not have, and this
-plugin adds none.
+`pr:` line. The factory quotes that line and builds no URL of its own. Opening a
+request from somewhere other than `origin` is a rule the protocol does not have,
+and this plugin adds none.
 
 ## Report
 
@@ -160,8 +145,8 @@ say "nothing to do" and list those waiting tasks.
 
 A task whose task file has a `pr:` line reports where the review is:
 `<id>: <from> → <to> — <url>`. The URL is **read from the task file**, never
-constructed from the remote or from `pr_host_url`, because the host wrote it and a
-guessed URL is worse than none. No `pr:` line → the line is unchanged.
+constructed from the remote, because the host wrote it and a guessed URL is worse
+than none. No `pr:` line → the line is unchanged.
 
 `create_pull_request` on, the transition reached `in_review`, and still no `pr:`
 line: say so on that task's line. The protocol already stops when `gh` or `glab`
