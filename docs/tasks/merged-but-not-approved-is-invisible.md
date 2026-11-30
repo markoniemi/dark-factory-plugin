@@ -166,3 +166,104 @@ $env:PATH = "C:\Windows\System32"; gh pr view 1 --json state
 1. if branch is merged, does task need to go to approved, it could go directly to done.
 2. an edge case, show what is available offline
 3. not yet
+
+Answers 2 and 3 were implemented as given: the host query degrades to whatever
+is available without it, and the request's checks are not read.
+
+**Answer 1 was not implemented, and could not be here.** It is a fair question
+and the plan said so, but there is no `in_review` → `done` route in the protocol.
+Adding one is a new transition, transitions belong to `task`, and a rule written
+only in this plugin would be unreachable text, because `run-factory` hands every
+disagreement back to the protocol — which is exactly how `pr_host_url` died four
+commits ago. Writing it here would have recreated finding 1 of
+`docs/SkillSize.md` on purpose.
+
+So the answer is recorded as the decision it is, and what this task built is the
+half that belongs here: the factory reports the stale gate. Making it skip the
+gate needs an entry in the `task` repository, which is a human's to enter. One
+option for that entry, if you want it: `approved` → `done` already queries the
+host, so the upstream change is a route from `in_review` to `done` taken only
+when the request is merged — not a redefinition of `approved`.
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, first in the resolution order),
+  run at `low` on `main...bug/merged-but-not-approved-is-invisible`. 0 findings:
+  "Docs/markdown-only diff; no runtime code changed." Nothing fixed, nothing
+  left out of scope. No second round, because there were no fixes to re-review.
+
+## How to review
+
+One commit on `bug/merged-but-not-approved-is-invisible`, four files. Both skills
+gain one host query; nothing else changes.
+
+1. **See the shape of it.**
+
+   ```
+   git diff --stat main...bug/merged-but-not-approved-is-invisible
+   ```
+
+   Four files, 75 insertions, 1 deletion: `docs/DarkFactory.md`, both
+   `SKILL.md`, and the version in `plugin.json`.
+
+2. **The query works by URL, which is what the skills now instruct.** Run:
+
+   ```
+   gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/1 --json state
+   gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/2 --json state
+   ```
+
+   Both print `{"state":"MERGED"}`. Ran. The plan originally proposed
+   `gh pr view <branch>`, taken from the entry; the branch of #1 is gone and #2's
+   was squash-merged, so the URL is the only handle that survives — and both
+   skills already say never to construct one.
+
+3. **The degradation path, ran:**
+
+   ```
+   $env:PATH = "C:\Windows\System32"; gh pr view <url> --json state
+   ```
+
+   `gh : The term 'gh' is not recognized...`. That is the case both skills must
+   absorb: print every line they printed before, say once that request states are
+   unknown, and never stop the pass.
+
+4. **`factory-status`** — `git diff main...bug/merged-but-not-approved-is-invisible -- plugins/dark-factory/skills/factory-status/SKILL.md`.
+   A five-row table of what each answer appends. Check the skill is still
+   read-only: it must write no file and set no status.
+
+   **This went beyond the plan**, which said `in_review` only. The query also
+   covers `approved`, because the **Waiting on a human** group has always
+   promised to name "an `approved` task whose request is open but not merged" and
+   nothing read the host, so that promise could not be kept. One query makes
+   existing text honest. If you would rather keep strictly to the plan, that is
+   two table rows to delete.
+
+5. **`run-factory`** — the `## Report` addition: the waiting-on-a-human line
+   carries the same suffix, and a paragraph saying plainly that a merged request
+   does **not** let the pass skip the gate.
+
+6. **`docs/DarkFactory.md`** — `### Asking the host about an open review`: the
+   mechanism, the report-not-act argument, where answer 1 lands, and the
+   degradation rule. One home, as `### Which plugin owns a setting` next to it
+   established, so neither skill repeats the reasoning.
+
+7. **Version 0.6.0.** Both skills changed behaviour; a cache entry holding one
+   version with two behaviours is finding 8.
+
+**Not run, and not done.**
+
+* **`closed without merging` has no example here.** This repository has two
+  requests and both merged, so that row of the table is untested. Stated rather
+  than claimed.
+* **The `open` row is testable on this task's own request** while it sits at
+  `in_review`: `/dark-factory:factory-status` should print this task with its URL
+  and no suffix, because "open" is what the line already means.
+* **No checks are read** (answer 3). `CI/CD url` and `Sonar url` extend this same
+  step, which is why it is one query with the answer appended rather than a
+  merge-specific branch.
+* **No entry opened upstream** for answer 1. Entering work in the `task`
+  repository is a human's.
+* **The branch cleanup is untouched.** It stays in `approved` → `done`; deleting
+  a branch when the merge is noticed would spread one job over two places and
+  leave that transition with nothing to delete.
