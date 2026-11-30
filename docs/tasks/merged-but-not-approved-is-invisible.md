@@ -1,6 +1,6 @@
 ---
 id: merged-but-not-approved-is-invisible
-status: plan_review
+status: in_progress
 priority: medium
 kind: bug
 branch: bug/merged-but-not-approved-is-invisible
@@ -160,3 +160,9 @@ $env:PATH = "C:\Windows\System32"; gh pr view 1 --json state
    carries them, and this is the step where it would happen. The plan says no:
    one step, one case, and `CI/CD url` and `Sonar url` extend it. Say so if you
    would rather have it all at once, since the step is being written either way.
+
+### answers
+
+1. if branch is merged, does task need to go to approved, it could go directly to done.
+2. an edge case, show what is available offline
+3. not yet
