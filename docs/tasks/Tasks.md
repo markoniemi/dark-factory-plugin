@@ -167,3 +167,41 @@ file: [reduce-skill-size.md](reduce-skill-size.md)
 
 - run ponytail plugin on code, write a report
 - add to report how to shorten skill texts, use caveman plugin?
+
+### bug: merged but not approved is invisible [draft, medium]
+
+Finding 11, found while landing `reduce skill size` and not in that task's
+report, which was already merged. A human merged request #1 on the host before
+setting `approved`, and nothing noticed: the work was on `main`, the task file
+still said `in_review`, and the branch still existed locally and on `origin`.
+
+Why it matters. The task can sit at `in_review` for good. `factory-status` keeps
+printing it under **Waiting on a human** with no hint that the merge already
+happened, so the one gate left looks like real work instead of a formality. The
+branch is never cleaned up either, because `approved` → `done` is what deletes
+it. An unattended factory then reports a human gate that a human believes they
+already cleared.
+
+The cheap half. `factory-status` already reads the task file's `pr:` line, so
+one `gh pr view <branch> --json state` per `in_review` task with a request turns
+"waiting on you" into "merged, set `approved`". That stays read-only and changes
+no status.
+
+Two questions the plan must answer:
+
+- **Report, or act?** Setting `approved` is a human's, so reporting is the
+  conservative answer — but then the branch cleanup waits on a human too, and
+  the whole point of `approved` → `done` was that the factory does it. Decide
+  whether a merged request lets a pass skip the gate, or only say the gate is
+  stale.
+- **Whose rule is it?** This plugin's `factory-status`, or upstream in `task`,
+  which owns `approved` → `done` and the host reference the check would use.
+  Same split the clean-tree task hit.
+
+Out of scope: merging anything. The factory never merges a request, and nothing
+here changes that.
+
+
+### location of review [planning, high]
+
+- is location of ci, pr, sonar in scope of factory plugin? or is it in scope of task-plugin?
