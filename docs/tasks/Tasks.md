@@ -103,7 +103,9 @@ file: [pull-request-url.md](pull-request-url.md)
 
 - factory creates pull-requests, need url for prs
 
-### feature: review signals [planning, medium]
+### feature: review signals [plan_review, medium]
+
+file: [review-signals.md](review-signals.md)
 
 Today one thing reads the factory's work before a human does: the AI review, one
 reviewer resolved from `review_skill`. CI results, a Sonar verdict and a second
