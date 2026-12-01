@@ -168,7 +168,7 @@ file: [reduce-skill-size.md](reduce-skill-size.md)
 - run ponytail plugin on code, write a report
 - add to report how to shorten skill texts, use caveman plugin?
 
-### bug: merged but not approved is invisible [in_review, medium]
+### bug: merged but not approved is invisible [cancelled, medium]
 
 file: [merged-but-not-approved-is-invisible.md](merged-but-not-approved-is-invisible.md)
 
