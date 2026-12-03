@@ -1,10 +1,12 @@
 ---
 id: in-review-tasks-report-their-request-s-state
-status: in_progress
+status: in_review
 priority: medium
 kind: task
 branch: task/in-review-tasks-report-their-request-s-state
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/6
 
 Each pass reads the request of every `in_review` task that has a `pr:` line, and
 reports its state on that task's line: merged, closed without merging, conflicting
@@ -118,3 +120,68 @@ gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/3 --json state
 1. if factory polls in_review tasks on every run, it doesnt matter
 2. yes, when possible
 3. locally cancelled with open pull request could delete pr
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, the `auto` choice), run at `low` on
+  `main...task/in-review-tasks-report-their-request-s-state`. 2 findings, both real.
+  An important one: the cancelled-task query was scoped to `in_review` only, so a
+  cancelled task was never asked about and its open-request line could not print.
+  A nit: the query count was not stated, and it is two calls for `in_review`. Both
+  fixed in `889d82f`: the query now covers `in_review` and `cancelled`, and the
+  count is written down in all three texts.
+* Round 2 — `/code-review` (`low`) on `889d82f` only. 2 nits, both wording, and both
+  left open. The rounds are used up, so per the protocol they are recorded here for
+  the gate, not fixed without a review:
+  1. The cancelled line's format is not spelled out in the `factory-status` table,
+     so a status view and a pass report could print it differently. The text says
+     only that the state and checks "share the `in_review` line".
+  2. One sentence in `run-factory`'s report section covers `cancelled` only by
+     implication, and its line is hard to read.
+
+## How to review
+
+The work is on `task/in-review-tasks-report-their-request-s-state`, pull request #6:
+three commits, the code (`132b47f`) and the round 1 fixes (`889d82f`). It changes
+the factory's text and the manifest, not the protocol. Version 0.7.0.
+
+1. See the shape of it:
+
+   ```
+   git diff --stat main...task/in-review-tasks-report-their-request-s-state
+   ```
+
+   Four files: `docs/DarkFactory.md`, `plugin.json`, both skill `SKILL.md` files.
+
+2. The query works on the two merged requests this repository has. Run:
+
+   ```
+   gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/4 --json state,mergeable
+   gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/3 --json state,mergeable
+   ```
+
+   Both print `"state":"MERGED"`. Ran. For #4 the line reads ` — merged on the host`. For
+   #3, a cancelled task, the line says nothing about being open.
+
+3. The degradation path, ran:
+
+   ```
+   $env:PATH = "C:\Windows\System32"; gh pr view 4 --json state,mergeable
+   ```
+
+   `gh` is not recognized, so the pass prints today's lines and one note. Restore the
+   shell's `PATH` afterwards.
+
+**Not run, and not done.**
+
+* **The open rows of the table have no example.** No request on this host is open and
+  clean, or open and conflicting, so the `CONFLICTING` and `MERGEABLE` lines are
+  untested. They are stated, not claimed.
+* **`mergeable` can read `UNKNOWN` right after a push.** The line says so, which is the
+  plan's answer to question 1. Not retried.
+* **Answer 3 is not implemented as written.** "Could delete pr" would make the factory
+  close a request. The factory never closes one, and the protocol has no rule for it,
+  so the report only says the request is still open. Closing it stays with a human.
+* **The two open nits from round 2** are recorded above and left for the gate.
+* **Checks on this request:** none reported, because the repository has no CI. Read
+  with `gh pr checks`, and the empty answer is the only one this repository can give.
