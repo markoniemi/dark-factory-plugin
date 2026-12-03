@@ -1,10 +1,12 @@
 ---
 id: review-signals
-status: in_progress
+status: in_review
 priority: medium
 kind: feature
 branch: feature/review-signals
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/4
 
 Today one thing reads the factory's work before a human does: the AI review, one
 reviewer resolved from `review_skill`. CI results, a Sonar verdict and a second
@@ -329,3 +331,66 @@ check half is not, and that is the honest limit of this task:
    longer a nicety. The loop is the feature, and without a workflow it ships with
    only its exit path proved. Adding one is new work and entering it is yours — say
    if you want it and it becomes an entry, not part of this task.
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, the `auto` choice), run at `low` on
+  `main...feature/review-signals`. 1 finding: `run-factory`'s reviewer list said the
+  fallback is "step 4", which is `Record it`, so a pass with no reviewer could record
+  a review that never ran. Fixed in `cce2a5c`: it now points at option 4 of the list.
+  Nothing left out of scope.
+* Round 2 — `/code-review` (`low`) on `cce2a5c` only. 0 findings. The round was
+  needed because the fix was itself code under the protocol's rule that fixes are
+  re-reviewed.
+
+## How to review
+
+The work is on `feature/review-signals`, pull request #4, three commits: the code
+(`e3365d7`) and the two review fixes (`cce2a5c`). It changes the factory's text and
+the manifest, not the protocol, so nothing in `task` changes.
+
+1. See the shape of it:
+
+   ```
+   git diff --stat main...feature/review-signals
+   ```
+
+   Four files: `docs/DarkFactory.md`, `plugin.json`, both `SKILL.md`.
+
+2. The manifest still parses, is version `0.6.0`, and has three keys. `review_skill`
+   takes a list now; the other two are unchanged:
+
+   ```
+   git show feature/review-signals:plugins/dark-factory/.claude-plugin/plugin.json |
+     ConvertFrom-Json | Select-Object -ExpandProperty version
+   ```
+
+3. Read `## The check loop` in `run-factory/SKILL.md` on the branch. It sets the
+   limits: a 20-minute wait, a separate budget of two fix rounds, and the rule that a
+   check which never settles or cannot be read goes to `in_review` recorded, not a
+   stop.
+
+4. The checks on this request, which is the only check that could run here:
+
+   ```
+   gh pr checks https://github.com/markoniemi/dark-factory-plugin/pull/4
+   ```
+
+   Output: `no checks reported on the 'feature/review-signals' branch`, exit 1. The
+   repository has no CI, so this is the empty case and nothing else.
+
+**Not run, and not provable here.** The green, failing, pending and timed-out verdicts
+have no real check to read, so the loop has been read, not run. Nor has the
+unreadable-host path. The factory sets `in_review` on a request that has no checks to
+wait for, which is the only route this repository can exercise.
+
+**The host reference is missing.** The protocol says to read
+`skills/task/references/host.md` when opening a request. That file is not in
+`task-plugin` on disk, so the request was opened with `gh pr create` the way requests
+#1–#3 were. Worth checking that the reference exists upstream.
+
+**Defaults taken from the accepted plan.** Open question 2 of the plan (the wait, what
+happens at the limit, and whether fix rounds share `review_rounds`) was not answered
+before `planned`. This implementation used the values the plan argued for: 20 minutes,
+recorded at the limit, and a separate budget of 2. Change them here if the answer
+differs; they are fixed text in `run-factory`, not configuration.
