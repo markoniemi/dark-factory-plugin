@@ -18,10 +18,11 @@ the protocol disagree, the protocol wins.
 
 1. **Clean tree.** `git status --short` must show nothing but untracked files. A
    dirty tree → stop and report it.
-1a. **Sync `main` with `origin`.** The pass must start with `main` checked out: a
-   pass started on a task branch stops and says so, because `git merge` acts on the
-   checked-out branch and would move the wrong one. Then run `git fetch origin`, and
-   count with `git rev-list --left-right --count main...origin/main`. Then:
+1a. **Sync `main` with `origin`.** First run `git branch --show-current`. If it does
+   not print `main`, stop and report `pass started on <branch>, not main`: `git merge`
+   acts on the checked-out branch, and a task branch must not be the one moved. Then
+   run `git fetch origin`, and count with
+   `git rev-list --left-right --count main...origin/main`. Then:
    * behind only → `git merge --ff-only origin/main` on `main`. If that fails, stop and report.
    * ahead only → continue, and report how many commits are not pushed.
    * diverged (ahead and behind both above zero) → **stop the pass**, naming the
