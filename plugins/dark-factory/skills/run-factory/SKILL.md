@@ -18,13 +18,15 @@ the protocol disagree, the protocol wins.
 
 1. **Clean tree.** `git status --short` must show nothing but untracked files. A
    dirty tree → stop and report it.
-1a. **Sync `main` with `origin`.** Run `git fetch origin`, then count with
-   `git rev-list --left-right --count main...origin/main`. Then:
-   * behind only → `git merge --ff-only origin/main`. If that fails, stop and report.
-   * ahead only → continue, and report once how many commits are not pushed.
+1a. **Sync `main` with `origin`.** The pass must start with `main` checked out: a
+   pass started on a task branch stops and says so, because `git merge` acts on the
+   checked-out branch and would move the wrong one. Then run `git fetch origin`, and
+   count with `git rev-list --left-right --count main...origin/main`. Then:
+   * behind only → `git merge --ff-only origin/main` on `main`. If that fails, stop and report.
+   * ahead only → continue, and report how many commits are not pushed.
    * diverged (ahead and behind both above zero) → **stop the pass**, naming the
      unpushed commits and the host's commits. A named run stops too.
-   * up to date → nothing to report.
+   * up to date → continue, and report `main: in sync`.
 
    The fast-forward is the only write this step makes. Never merge, rebase, reset or
    push here: local `main` holds the status history, and pushing it is the human's.
