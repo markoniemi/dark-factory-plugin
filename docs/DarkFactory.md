@@ -155,6 +155,43 @@ What a build failure the factory *can* see in time still does is unchanged: a
 test or build that fails while the factory is working stops the pass, as it
 always has.
 
+### Signals: what else reads the work
+
+Two kinds of opinion reach the factory's work before a human sees it, and they
+are different mechanisms:
+
+| | A reviewer | A check |
+| :- | :- | :- |
+| Who runs it | the factory, here | the host, after the push |
+| When the answer exists | inside the transition, synchronously | pending when `in_review` is set |
+| What the factory does | runs it, reads findings, fixes, runs again | waits for it, reads it, fixes, pushes again |
+| Configuration | `review_skill`, a list | none: `gh` holds the credential |
+
+**Reviewers are a list.** `review_skill` takes a comma-separated list, and the
+reviewers run one after another on the same diff. Rounds apply to the list as a
+whole. A reviewer that is missing is skipped with a note.
+
+**Checks are read through the request.** With `create_pull_request` on, the checks
+hang off the request, and `gh pr checks <url>` reads them with the credential `gh`
+already holds. Nothing is configured and no token reaches the factory. With requests
+off there is no check to read, and nothing here changes that.
+
+**The loop.** After the request is opened and before `in_review` is set, the factory
+waits for the checks, triages a failure like a review finding, fixes what is in
+scope, pushes, and waits again. The wait is bounded at 20 minutes, and the fix
+rounds have their own budget of 2, apart from `review_rounds`. A check that
+does not settle or cannot be read is recorded and the task goes to `in_review`
+anyway. Only a local test or build failure stops the pass.
+
+**A signal never moves a status.** A red check does not set `changes_requested`
+and a green one does not set `approved`. The status it would gate is a human's,
+as the **Which plugin owns a setting** section says. The factory acts on the code,
+never on the status.
+
+The 20-minute limit and the budget of 2 are fixed values in the skill text. A
+project that needs different values is waiting on the setting's home, which is
+still open.
+
 ## The two skills
 
 * `/dark-factory:factory-status` — read-only. What waits on the factory, what
