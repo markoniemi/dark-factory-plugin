@@ -155,7 +155,7 @@ agent, a rejected one to `changes_requested`, and the agent never writes `approv
 The installed task-plugin on this machine is 0.15.0, which has no such route, so this
 task is written against 0.18.0 and must not assume the enabled version.
 
-### pre-flight syncs main with origin [planned, medium]
+### pre-flight syncs main with origin [in_progress, medium]
 
 file: [pre-flight-syncs-main-with-origin.md](pre-flight-syncs-main-with-origin.md)
 
