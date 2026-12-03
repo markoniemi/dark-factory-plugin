@@ -194,10 +194,11 @@ still open.
 
 ### Asking the host about an open review
 
-A task at `in_review` with a `pr:` line gets one read-only query per pass and per
-status view: `gh pr view <url> --json state,mergeable`. The URL comes from the task
-file, never from the branch name, since a branch can be deleted once its request
-merges.
+A task at `in_review` or `cancelled` with a `pr:` line gets one read-only query per
+pass and per status view: `gh pr view <url> --json state,mergeable`. An `in_review`
+task also gets one `gh pr checks <url>` for its verdict, so that task makes two
+read-only calls and a `cancelled` one makes one. The URL comes from the task file,
+never from the branch name, since a branch can be deleted once its request merges.
 
 The answer is reported, not acted on. A merged request is said to be merged on the
 host and stops there. The step after it is the protocol's to define, and the

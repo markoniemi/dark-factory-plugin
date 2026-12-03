@@ -35,9 +35,11 @@ green`, ` — checks failing: <names>`, or ` — checks pending`. A host that ca
 reached, or `gh` missing, appends nothing and prints the line as it would offline.
 Asking the host never stops the view and never writes a file.
 
-A task at `in_review` with a `pr:` line also asks the host for the request's state,
-with one `gh pr view <url> --json state,mergeable` per task, and appends what it
-finds. The state and the checks verdict share that one line:
+A task at `in_review` or `cancelled` with a `pr:` line also asks the host for the
+request's state, with one `gh pr view <url> --json state,mergeable` per task. An
+`in_review` task makes one more call, the `gh pr checks` above, so it makes two
+read-only calls and a `cancelled` task makes one. The state and the checks verdict
+share the `in_review` line:
 
 | Request | Line says |
 | :- | :- |

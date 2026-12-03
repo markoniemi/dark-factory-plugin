@@ -191,8 +191,10 @@ A task at `in_review` whose `pr:` line exists also carries the check verdict fro
 the check loop: ` — checks green`, ` — checks failing: <names>`, ` — checks never
 settled`, or ` — checks unreadable`.
 
-It also carries the request's state, from one `gh pr view <url> --json state,mergeable`:
-` — merged on the host`, ` — closed without merging`, ` — conflicting with main`, or
+A task at `in_review` or `cancelled` with a `pr:` line also carries the request's
+state, from one `gh pr view <url> --json state,mergeable`. An `in_review` task makes
+two read-only calls in all, this one and the checks above, and a `cancelled` task
+makes one. The state is one of: ` — merged on the host`, ` — closed without merging`, ` — conflicting with main`, or
 ` — mergeability not computed yet`. An open request that merges cleanly adds nothing.
 The state line uses the same table as `/dark-factory:factory-status`, and the merged
 line stops at what the host says, because the protocol owns the step after it.
