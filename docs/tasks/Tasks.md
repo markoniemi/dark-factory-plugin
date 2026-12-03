@@ -120,7 +120,9 @@ file: [merge-master.md](merge-master.md)
 
 When the factory is running, it may be necessary to merge from master before the review. This could be a config.
 
-### use agents [planning, low]
+### use agents [plan_review, low]
+
+file: [use-agents.md](use-agents.md)
 
 - factory will probably use agents. Should there be a config for using agents? Or should that config be in task-plugin?
 
