@@ -126,3 +126,17 @@ When the factory is running, it may be necessary to merge from master before the
 
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
+
+### in_review tasks report their request's state [draft, medium]
+
+Each pass reads the request of every `in_review` task that has a `pr:` line, and
+reports its state on that task's line: merged, closed without merging, conflicting
+with `main`, or checks failing. Reporting only. A merged request does not set
+`approved`, and a conflict is not fixed here.
+
+A `cancelled` task that still has an open request is reported as an open request
+that is no longer valid, so a human can close it. The factory does not close it.
+
+This widens the query step of `bug: merged but not approved is invisible`, which was
+cancelled. The conflict case is the `merge master` problem: merging a clean base is
+the factory's, and a conflict goes to a human.
