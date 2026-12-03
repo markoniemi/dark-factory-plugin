@@ -114,7 +114,9 @@ method.
 
 Depends on `review signals`, for the same reason as `CI/CD url`.
 
-### merge master [planning, medium]
+### merge master [plan_review, medium]
+
+file: [merge-master.md](merge-master.md)
 
 When the factory is running, it may be necessary to merge from master before the review. This could be a config.
 
