@@ -189,8 +189,19 @@ than none. No `pr:` line → the line is unchanged.
 
 A task at `in_review` whose `pr:` line exists also carries the check verdict from
 the check loop: ` — checks green`, ` — checks failing: <names>`, ` — checks never
-settled`, or ` — checks unreadable`. The URL and the verdict come from the same
-single query per task.
+settled`, or ` — checks unreadable`.
+
+It also carries the request's state, from one `gh pr view <url> --json state,mergeable`:
+` — merged on the host`, ` — closed without merging`, ` — conflicting with main`, or
+` — mergeability not computed yet`. An open request that merges cleanly adds nothing.
+The state line uses the same table as `/dark-factory:factory-status`, and the merged
+line stops at what the host says, because the protocol owns the step after it.
+
+A `cancelled` task whose `pr:` line names a request still `OPEN` gets its own line:
+`<id> [cancelled] — open request, no longer valid: <url>`. The factory never closes
+it. Each query is one per task, and a host that cannot be reached prints the line as
+it would offline, with one note that the request states are unknown. It never stops
+the pass.
 
 `create_pull_request` on, the transition reached `in_review`, and still no `pr:`
 line: say so on that task's line. The protocol already stops when `gh` or `glab`
