@@ -1,7 +1,7 @@
 {
   "name": "dark-factory",
   "displayName": "dark-factory",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Runs the task plugin's backlog unattended: each pass advances agent-owned transitions and stops at every human gate.",
   "author": { "name": "Marko Niemi", "url": "https://github.com/markoniemi" },
   "homepage": "https://github.com/markoniemi/dark-factory-plugin",
@@ -18,7 +18,7 @@
     "review_skill": {
       "type": "string",
       "title": "Reviewer for the AI review",
-      "description": "Which reviewer reads the factory's own work before in_review. 'auto' picks the first installed of a code-review skill, a project review or test skill, ponytail-review, or the factory reading the diff itself. 'off' skips the phase. Any other value is a skill or slash command invoked verbatim.",
+      "description": "Which reviewers read the factory's own work before in_review. A comma-separated list; each entry is a skill or slash command invoked verbatim. 'auto' picks the first installed of a code-review skill, a project review or test skill, ponytail-review, or the factory reading the diff itself. 'off' skips the phase.",
       "default": "auto"
     },
     "review_rounds": {

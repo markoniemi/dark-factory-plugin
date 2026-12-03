@@ -28,3 +28,9 @@ One line each: `<id> [<status>, <priority>] — <what happens next>`. Finished
 A task whose task file has a `pr:` line appends ` — <url>`, so the read-only view
 answers "where do I review this". Read the URL from the task file; never build
 one from the remote.
+
+A task at `in_review` with a `pr:` line also asks the host for its checks, with
+one read-only `gh pr checks <url>` per task, and appends the verdict: ` — checks
+green`, ` — checks failing: <names>`, or ` — checks pending`. A host that cannot be
+reached, or `gh` missing, appends nothing and prints the line as it would offline.
+Asking the host never stops the view and never writes a file.

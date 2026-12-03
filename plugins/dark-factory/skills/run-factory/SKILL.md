@@ -78,9 +78,10 @@ set.
 Skip it when `review_skill` is `off`, and when the task committed no code — a
 decision record has no diff to review.
 
-1. **Pick the reviewer.** `review_skill` (user config, default `auto`) names it.
-   Any value but `auto` and `off` is a skill or slash command, invoked verbatim.
-   `auto` takes the first of these that exists:
+1. **Pick the reviewers.** `review_skill` (user config, default `auto`) names
+   them. It is a comma-separated list: each entry is a skill or slash command,
+   invoked verbatim, and they run one after another on the same diff. `auto`
+   resolves to one reviewer, the first of these that exists:
    1. a `code-review` skill — the built-in `/code-review`, or a project's own;
    2. a project's own `review` or `test` skill;
    3. `ponytail:ponytail-review`;
@@ -88,9 +89,14 @@ decision record has no diff to review.
       description, read `git diff main...<branch>` (the task's commits on `main`
       when there is no branch), and list findings.
 
-   A reviewer that is missing or errors falls back to 1.4; it does not stop the
-   pass. Name the reviewer that ran in the report.
-2. **Triage** every finding against the task file's plan and description.
+   `off` skips the phase. A reviewer that is missing or errors is skipped with a
+   note; the others still run, and it does not stop the pass. Only when no
+   reviewer resolves at all does the factory fall back to step 4. Name every
+   reviewer that ran in the report.
+2. **Triage** every finding, from all reviewers together, against the task file's
+   plan and description. Nothing identifies a finding stably, so two reviewers
+   naming one issue are not merged: the fix is one commit, and the `## AI review`
+   line says both named it.
    * In scope → fix it, and commit on the task branch (`main` with
      `create_branch` off).
    * Out of scope → leave the code alone and record the finding in the task file
@@ -100,11 +106,41 @@ decision record has no diff to review.
    are reviewed too. In-scope findings still open when the rounds run out do **not**
    stop the pass: set `in_review` with them recorded and let the human decide at the
    gate. An unfixed finding is a review result, not a build failure — a failing test
-   or build met while fixing is a failure, and stops the pass as always.
+   or build met while fixing is a failure, and stops the pass as always. The rounds
+   apply to the whole reviewer list, not to each reviewer.
 4. **Record it** in the task file as a `## AI review` section above
-   `## How to review`: one line per round naming the reviewer, how many findings,
+   `## How to review`: one line per round naming the reviewers, how many findings,
    what was fixed and in which commit, and what was left out of scope. Zero
    findings is also a line, so the section exists whenever the phase ran.
+
+## The check loop
+
+The host's checks run on the pushed request, and they start at the push, so they
+are still pending when the status would be set. This step is inside the same
+transition as the AI review, and it runs only when `create_pull_request` is on and
+the transition has pushed and opened the request. Order on that route: commit,
+AI review and its fixes, push, open the request, write `pr:`, **then this loop**,
+then set `in_review`.
+
+1. **Wait for the checks.** Read the `pr:` line and run `gh pr checks <url>` — the
+   URL the host wrote, never one built here. Poll about once a minute until no check
+   is pending. A check is *pending* while the output lists it without a conclusion.
+2. **Read the verdict.** Every check green → the loop ends. A failing check is a
+   finding: triage it as step 2 of the AI review, fix what is in scope, commit,
+   push, and go back to 1.
+3. **Own budget.** At most **2** remote fix rounds, counted apart from
+   `review_rounds`, so a red build cannot starve the local reviewer of its rounds.
+4. **Timeout.** If checks are still pending after **20 minutes**, stop waiting. Set
+   `in_review` anyway with "checks never settled" recorded in the task file, and
+   name it on the task's report line.
+5. **Host unreadable.** If `gh pr checks` cannot run — missing, unauthenticated, or
+   the host unreachable — record "checks unreadable" in the task file and set
+   `in_review`. Say so in the report. This never stops the pass: an unreachable
+   host is not a failing test.
+
+A remote check failure that is not fixed is a review result, like an open AI
+finding: it reaches `in_review` recorded. Only a local test or build that fails
+while the factory works stops the pass.
 
 ## The pass
 
@@ -123,8 +159,10 @@ decision record has no diff to review.
    whether or not it has a task file yet.
 3. For each candidate, run the transition from the table by following
    `/task:task <name>`.
-4. **Stop the whole pass** at the first failing test, failed build or git error.
-   Leave that task as it is, say what failed, and do not try the next task.
+4. **Stop the whole pass** at the first failing local test, failed local build or
+   git error. Leave that task as it is, say what failed, and do not try the next
+   task. A failing **remote** check is not one of these: it is a finding handled in
+   the check loop and does not stop the pass.
 5. Each task's work is committed as the protocol says before the next one starts.
 
 The pre-flight is the same either way: a named run still refuses a dirty tree.
@@ -147,6 +185,11 @@ A task whose task file has a `pr:` line reports where the review is:
 `<id>: <from> → <to> — <url>`. The URL is **read from the task file**, never
 constructed from the remote, because the host wrote it and a guessed URL is worse
 than none. No `pr:` line → the line is unchanged.
+
+A task at `in_review` whose `pr:` line exists also carries the check verdict from
+the check loop: ` — checks green`, ` — checks failing: <names>`, ` — checks never
+settled`, or ` — checks unreadable`. The URL and the verdict come from the same
+single query per task.
 
 `create_pull_request` on, the transition reached `in_review`, and still no `pr:`
 line: say so on that task's line. The protocol already stops when `gh` or `glab`
