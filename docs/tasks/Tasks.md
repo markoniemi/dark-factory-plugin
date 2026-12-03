@@ -155,7 +155,9 @@ agent, a rejected one to `changes_requested`, and the agent never writes `approv
 The installed task-plugin on this machine is 0.15.0, which has no such route, so this
 task is written against 0.18.0 and must not assume the enabled version.
 
-### pre-flight syncs main with origin [planning, medium]
+### pre-flight syncs main with origin [plan_review, medium]
+
+file: [pre-flight-syncs-main-with-origin.md](pre-flight-syncs-main-with-origin.md)
 
 The pass reads local `main`, and nothing fetches. The host's copy can be ahead: two
 PRs merged on it while local `main` stayed where it was, so a pass reported a
