@@ -112,3 +112,9 @@ gh pr view https://github.com/markoniemi/dark-factory-plugin/pull/3 --json state
    this makes the status view depend on the network.
 3. **Does a cancelled task with an open request get any other report?** The plan says
    only the line. A human who reads `factory-status` will see it; nothing else needs it.
+
+### answers
+
+1. if factory polls in_review tasks on every run, it doesnt matter
+2. yes, when possible
+3. locally cancelled with open pull request could delete pr

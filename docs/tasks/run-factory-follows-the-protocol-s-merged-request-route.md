@@ -95,3 +95,9 @@ lands. The second waits on `/plugin`.
 3. **Does a `done` through the agent delete the branch?** The 0.18.0 protocol's
    `landing.md` is the authority, and this plan has not read it. Read it before step 1
    is implemented, so the factory does not delete a branch the protocol would keep.
+
+### answers
+
+1. confirm
+2. host merge is the humans approval
+3. yes

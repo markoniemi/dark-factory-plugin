@@ -104,3 +104,9 @@ a clone. Expected: `main: host not checked`, and the pass continues.
    commits unpushed, because the status history must keep moving. The alternative stops
    every pass until a human pushes, which makes the factory wait on a push nobody asked
    for. Confirm.
+
+### answers
+
+1. yes
+2. yes
+3. yes
