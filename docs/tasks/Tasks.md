@@ -170,7 +170,9 @@ it has diverged, stop and report, naming the unpushed commits. Never merge or re
 unattended, since local `main` holds the status history. Whether `main` gets pushed is
 the human's call, so this task only reports it.
 
-### run-factory follows the protocol's merged-request route [planning, medium]
+### run-factory follows the protocol's merged-request route [plan_review, medium]
+
+file: [run-factory-follows-the-protocol-s-merged-request-route.md](run-factory-follows-the-protocol-s-merged-request-route.md)
 
 `run-factory` has no `in_review` row in its transition table, so a pass never acts on
 a merged request even when the protocol gives the route. Once the protocol says a merged
