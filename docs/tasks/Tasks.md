@@ -133,7 +133,9 @@ file: [init-skill.md](init-skill.md)
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
-### in_review tasks report their request's state [planning, medium]
+### in_review tasks report their request's state [plan_review, medium]
+
+file: [in-review-tasks-report-their-request-s-state.md](in-review-tasks-report-their-request-s-state.md)
 
 Each pass reads the request of every `in_review` task that has a `pr:` line, and
 reports its state on that task's line: merged, closed without merging, conflicting
