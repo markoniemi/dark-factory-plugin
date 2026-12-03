@@ -146,3 +146,34 @@ that is no longer valid, so a human can close it. The factory does not close it.
 This widens the query step of `bug: merged but not approved is invisible`, which was
 cancelled. The conflict case is the `merge master` problem: merging a clean base is
 the factory's, and a conflict goes to a human.
+
+Protocol 0.18.0 changes the rule. With `create_pull_request` on, the merge is the
+human's approval: the host records it, a merged request goes to `done` through the
+agent, a rejected one to `changes_requested`, and the agent never writes `approved`.
+The installed task-plugin on this machine is 0.15.0, which has no such route, so this
+task is written against 0.18.0 and must not assume the enabled version.
+
+### pre-flight syncs main with origin [draft, medium]
+
+The pass reads local `main`, and nothing fetches. The host's copy can be ahead: two
+PRs merged on it while local `main` stayed where it was, so a pass reported a
+merged request as still waiting. Local `main` can also be ahead of origin with state
+commits nothing pushed, so the backlog on the host and the one the factory reads drift
+apart on every pass.
+
+The pre-flight should fetch first. If local `main` is only behind, fast-forward it. If
+it has diverged, stop and report, naming the unpushed commits. Never merge or rebase
+unattended, since local `main` holds the status history. Whether `main` gets pushed is
+the human's call, so this task only reports it.
+
+### run-factory follows the protocol's merged-request route [draft, medium]
+
+`run-factory` has no `in_review` row in its transition table, so a pass never acts on
+a merged request even when the protocol gives the route. Once the protocol says a merged
+request goes to `done`, the factory takes that route, and nothing else from `in_review`:
+`approved` and `changes_requested` stay the human's.
+
+The skill text, `docs/DarkFactory.md`, and the `What the factory never does` list all
+say a human sets `approved` and the factory lands it, which is the pre-0.18.0 rule.
+Dark-factory adds no rules of its own, so it follows the protocol. Update these
+together, and only after the protocol version that has the route is the enabled one.
