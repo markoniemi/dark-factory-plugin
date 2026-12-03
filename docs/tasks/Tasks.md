@@ -126,7 +126,9 @@ file: [use-agents.md](use-agents.md)
 
 - factory will probably use agents. Should there be a config for using agents? Or should that config be in task-plugin?
 
-### init skill [planning, low]
+### init skill [plan_review, low]
+
+file: [init-skill.md](init-skill.md)
 
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
