@@ -67,7 +67,7 @@ Priorities: `high` | `medium` | `low`.
 
 ## Backlog
 
-### feature: review signals [plan_review, medium]
+### feature: review signals [in_progress, medium]
 
 file: [review-signals.md](review-signals.md)
 
