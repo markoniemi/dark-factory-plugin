@@ -153,18 +153,6 @@ line: say so on that task's line. The protocol already stops when `gh` or `glab`
 is missing or unauthenticated, and a pass that fell silent about it would read as
 a success.
 
-The line listing tasks waiting on a human carries the same suffix
-`factory-status` appends: an `in_review` or `approved` task with a `pr:` line
-gets one host query, and a merged request at `in_review` reads
-`<id> [in_review] — merged, set approved`. Same single query per task, same URL
-taken from the `pr:` line, and the same rule that a host which cannot be reached
-changes nothing, is reported once, and **never stops the pass** — an unreachable
-host is not a failing test.
-
-A merged request does not let the pass skip the gate. It says the gate is stale
-and stops there, because `in_review` → `approved` is a human's and nothing read
-from a remote makes it the factory's.
-
 Every status in the report is `main`'s, which is the only copy read, so a human
 reading `main` after a pass sees exactly what the pass acted on.
 

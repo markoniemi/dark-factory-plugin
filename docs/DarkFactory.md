@@ -155,45 +155,6 @@ What a build failure the factory *can* see in time still does is unchanged: a
 test or build that fails while the factory is working stops the pass, as it
 always has.
 
-### Asking the host about an open review
-
-Nothing used to ask the host about a task sitting at `in_review`. A pass printed
-it under **Waiting on a human** and never looked at the request whose URL was
-already in the task file, so three things were invisible at once: the request had
-already been merged, its checks were red or green, or it had been closed without
-merging. A human who merged before setting `approved` was then asked to clear a
-gate they had already cleared on the host, and the branch was never cleaned up,
-because `approved` → `done` is what deletes it.
-
-Both skills now spend **one query per task** at `in_review` or `approved` that
-has a `pr:` line, and report what came back. The query uses the URL the host
-wrote — never one built from the remote — and the tool is whichever the
-protocol's host reference names. `approved` is included because the **Waiting on
-a human** group already promised to name an `approved` task whose request is open
-but not merged, and nothing read the host, so the promise could not be kept.
-
-**It reports; it does not act.** A merge is a deliberate human act, and a
-stronger one than typing `approved`: the work was accepted *and* landed. But a
-merge can come from anyone with write access, from an auto-merge rule set months
-earlier, from a bot, or from another agent, while `approved` means *the owner of
-this backlog accepted this work*. Inferring one from the other would import the
-host's permission model into the backlog's gate and let the factory past a human
-gate by reading a remote. So the factory says the gate is stale and stops.
-
-Whether a merged request should take a task to `done` **without** passing
-`approved` is a fair question, and it is not this plugin's to answer. There is no
-`in_review` → `done` route: adding one is a new transition, transitions belong to
-`task`, and a rule written only here would be unreachable text, because
-`run-factory` hands every disagreement back to the protocol. That is how
-`pr_host_url` died. Until such a route lands upstream, a merged request is
-reported and a human types one word, after which a single pass lands it.
-
-The query is the only part of either skill that leaves the machine, and it is
-allowed to fail. `gh` missing, unauthenticated, rate-limited or offline prints
-everything that does not need it — which is every line the skills printed before
-— and says once that the request states are unknown. An unreachable host is not a
-failing test and never stops a pass.
-
 ## The two skills
 
 * `/dark-factory:factory-status` — read-only. What waits on the factory, what
