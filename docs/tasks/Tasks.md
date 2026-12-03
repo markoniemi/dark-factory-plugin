@@ -133,7 +133,7 @@ file: [init-skill.md](init-skill.md)
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
-### in_review tasks report their request's state [draft, medium]
+### in_review tasks report their request's state [planning, medium]
 
 Each pass reads the request of every `in_review` task that has a `pr:` line, and
 reports its state on that task's line: merged, closed without merging, conflicting
@@ -153,7 +153,7 @@ agent, a rejected one to `changes_requested`, and the agent never writes `approv
 The installed task-plugin on this machine is 0.15.0, which has no such route, so this
 task is written against 0.18.0 and must not assume the enabled version.
 
-### pre-flight syncs main with origin [draft, medium]
+### pre-flight syncs main with origin [planning, medium]
 
 The pass reads local `main`, and nothing fetches. The host's copy can be ahead: two
 PRs merged on it while local `main` stayed where it was, so a pass reported a
@@ -166,7 +166,7 @@ it has diverged, stop and report, naming the unpushed commits. Never merge or re
 unattended, since local `main` holds the status history. Whether `main` gets pushed is
 the human's call, so this task only reports it.
 
-### run-factory follows the protocol's merged-request route [draft, medium]
+### run-factory follows the protocol's merged-request route [planning, medium]
 
 `run-factory` has no `in_review` row in its transition table, so a pass never acts on
 a merged request even when the protocol gives the route. Once the protocol says a merged
