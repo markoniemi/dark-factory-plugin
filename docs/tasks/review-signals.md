@@ -1,6 +1,6 @@
 ---
 id: review-signals
-status: plan_review
+status: in_progress
 priority: medium
 kind: feature
 branch: feature/review-signals
