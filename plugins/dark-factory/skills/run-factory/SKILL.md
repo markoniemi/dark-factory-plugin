@@ -91,7 +91,8 @@ decision record has no diff to review.
 
    `off` skips the phase. A reviewer that is missing or errors is skipped with a
    note; the others still run, and it does not stop the pass. Only when no
-   reviewer resolves at all does the factory fall back to step 4. Name every
+   reviewer resolves at all does the factory fall back to option 4 of the list
+   above, reviewing the diff itself. Name every
    reviewer that ran in the report.
 2. **Triage** every finding, from all reviewers together, against the task file's
    plan and description. Nothing identifies a finding stably, so two reviewers
