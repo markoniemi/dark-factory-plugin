@@ -1,10 +1,12 @@
 ---
 id: run-factory-follows-the-protocol-s-merged-request-route
-status: in_progress
+status: in_review
 priority: medium
 kind: task
 branch: task/run-factory-follows-the-protocol-s-merged-request-route
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/8
 
 `run-factory` has no `in_review` row in its transition table, so a pass never acts on
 a merged request even when the protocol gives the route. Once the protocol says a merged
@@ -101,3 +103,53 @@ lands. The second waits on `/plugin`.
 1. confirm
 2. host merge is the humans approval
 3. yes
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, the `auto` choice), run at `low` on
+  `main...task/run-factory-follows-the-protocol-s-merged-request-route`. 2 findings.
+  One important: the docs row for an `in_review` task with a merged request named the
+  target state, `done`, which restates the protocol's rule. A nit: the run-factory
+  row's "otherwise nothing" sentence was ambiguous. Both fixed in `198de84`: the docs
+  row names no target, and the run-factory row points at the protocol's next
+  transition.
+* Round 2 — `/code-review` (`low`) on `198de84` only. 2 nits, both about the same
+  sentence: the no-transition case is stated in the docs and in the skill, not left
+  to the protocol alone. Both left open. The rounds are used up, so per the protocol
+  they are recorded here for the gate, not fixed without a review.
+
+## How to review
+
+The work is on `task/run-factory-follows-the-protocol-s-merged-request-route`, pull
+request #8: three commits, the change (`7830c0c`) and the round 1 fixes (`198de84`).
+It changes the factory's text and the manifest, not the protocol.
+
+1. See the shape of it:
+
+   ```
+   git diff --stat main...task/run-factory-follows-the-protocol-s-merged-request-route
+   ```
+
+   Three files: `docs/DarkFactory.md`, `plugin.json`, `run-factory/SKILL.md`.
+
+2. The pass table has the pointer row, and the rule is not restated in it:
+
+   ```
+   git show task/run-factory-follows-the-protocol-s-merged-request-route:plugins/dark-factory/skills/run-factory/SKILL.md
+   ```
+
+   Look for the row `in_review` with a merged request, and for the `never does` line
+   that makes `in_review` skipped with one exception.
+
+3. **Not run, and not provable here.** The pointer row only does something once the
+   enabled protocol gives a route from `in_review`. On the 0.15.0 protocol enabled on this
+   machine it gives none, so the row does nothing. The 0.18.0 case has not been run.
+
+4. **Version 0.9.0, not 0.8.0.** 0.8.0 is claimed by PR #7, and this request is
+   numbered after it so that the second merge conflicts in one place. Take the higher
+   version on that conflict.
+
+**Not run, and not done.**
+
+* **Round 2 nits are open.** Recorded above, for the gate.
+* **Checks on this request:** none reported, because the repository has no CI.
