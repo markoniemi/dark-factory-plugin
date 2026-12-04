@@ -44,7 +44,10 @@ Only transitions the protocol gives to the agent:
 | `changes_requested` | fix what the review asked, AI review, set `in_review` |
 | `approved` | land it as `approved` → `done` says |
 | `in_progress` | a task left half-done: continue it |
-| `in_review` with a merged request | follow `/task:task` for the transition the protocol gives from here, if it gives one; otherwise nothing. The protocol says what a merge means, not this skill |
+| `in_review` with a merged request | follow `/task:task` for the next transition from here |
+
+The protocol says whether there is one. If it gives none, the task stays where it is
+and the report says so. This skill does not say what a merge means.
 
 ## What the factory never does
 
