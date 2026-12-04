@@ -18,6 +18,22 @@ the protocol disagree, the protocol wins.
 
 1. **Clean tree.** `git status --short` must show nothing but untracked files. A
    dirty tree → stop and report it.
+1a. **Sync `main` with `origin`.** First run `git branch --show-current`. If it does
+   not print `main`, stop and report `pass started on <branch>, not main`: `git merge`
+   acts on the checked-out branch, and a task branch must not be the one moved. Then
+   run `git fetch origin`, and count with
+   `git rev-list --left-right --count main...origin/main`. Then:
+   * behind only → `git merge --ff-only origin/main` on `main`. If that fails, stop and report.
+   * ahead only → continue, and report how many commits are not pushed.
+   * diverged (ahead and behind both above zero) → **stop the pass**, naming the
+     unpushed commits and the host's commits. A named run stops too.
+   * up to date → continue, and report `main: in sync`.
+
+   The fast-forward is the only write this step makes. Never merge, rebase, reset or
+   push here: local `main` holds the status history, and pushing it is the human's.
+   If the fetch fails because the host cannot be reached, continue on local `main`,
+   and report `main: host not checked`, so a human reading the log knows the state
+   may be stale.
 2. Read `docs/tasks/Tasks.md` and each task file's frontmatter, on `main` and
    nowhere else. `main` is the state — the protocol's **Where the state lives**
    says so, and says that nothing reads another branch's task file. Do not go
@@ -209,6 +225,10 @@ the pass.
 line: say so on that task's line. The protocol already stops when `gh` or `glab`
 is missing or unauthenticated, and a pass that fell silent about it would read as
 a success.
+
+The sync outcome is one line before the task lines: `main: in sync`, `main:
+fast-forwarded to origin (<n> commits)`, `main: <n> commits not pushed`, `main:
+diverged — stopped`, or `main: host not checked`.
 
 Every status in the report is `main`'s, which is the only copy read, so a human
 reading `main` after a pass sees exactly what the pass acted on.
