@@ -1,10 +1,12 @@
 ---
 id: pre-flight-syncs-main-with-origin
-status: in_progress
+status: in_review
 priority: medium
 kind: task
 branch: task/pre-flight-syncs-main-with-origin
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/7
 
 The pass reads local `main`, and nothing fetches. The host's copy can be ahead: two
 PRs merged on it while local `main` stayed where it was, so a pass reported a
@@ -110,3 +112,56 @@ a clone. Expected: `main: host not checked`, and the pass continues.
 1. yes
 2. yes
 3. yes
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, the `auto` choice), run at `low` on
+  `main...task/pre-flight-syncs-main-with-origin`. 2 findings. An important one: step
+  1a ran `git merge --ff-only origin/main` with no check that `main` was checked out,
+  so a pass started on a task branch would have moved that branch. A nit: the
+  up-to-date case said "nothing to report" while the report promised a line. Both
+  fixed in `a93f08b`.
+* Round 2 — `/code-review` (`low`) on `a93f08b` only. 2 findings, one a nit and one
+  important. The important one: the branch check named no command, so an agent could
+  skip it. Fixed in `555c82e` with `git branch --show-current`, which must print
+  `main`. This fix came after the last round and was **not re-reviewed**. The round
+  budget was used up, so it is recorded here rather than hidden. The nit about the
+  report line was not a finding of round 2, since the up-to-date case was already
+  fixed in round 1.
+
+## How to review
+
+The work is on `task/pre-flight-syncs-main-with-origin`, pull request #7: three commits,
+the rule (`26516a0`), the round 1 fix (`a93f08b`), and the round 2 fix (`555c82e`).
+Version 0.8.0. It changes the factory's text and the manifest, not the protocol.
+
+1. See the shape of it:
+
+   ```
+   git diff --stat main...task/pre-flight-syncs-main-with-origin
+   ```
+
+   Two files: `docs/DarkFactory.md` and `run-factory/SKILL.md`, plus `plugin.json`.
+
+2. The rule's ahead-only row runs on this repository today. The counts were
+   `3 0` (three status commits on `main`, none on origin), so the rule says continue and
+   report three unpushed commits. Ran:
+
+   ```
+   git rev-list --left-right --count main...origin/main
+   ```
+
+3. **Not run, and not provable here.** The diverged row, the fast-forward row, and the
+   unreachable-host row each need a state this repository is not in now. They are stated
+   in the skill text and not tested. The fast-forward is planned for a throwaway clone,
+   and the diverged case was the very state the earlier pass stopped on, and it no
+   longer exists.
+
+4. **Known conflict.** The version bump to 0.8.0 is above PR #6's 0.7.0. When both
+   are merged, the second one conflicts in `plugin.json`, and the conflict is a version
+   number. Resolve it by taking the higher version.
+
+**Not run, and not done.**
+
+* **The round 2 fix was not re-reviewed.** Recorded above.
+* **Checks on this request:** none reported, because the repository has no CI.

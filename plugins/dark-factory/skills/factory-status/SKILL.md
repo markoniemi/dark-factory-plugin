@@ -34,3 +34,28 @@ one read-only `gh pr checks <url>` per task, and appends the verdict: ` — chec
 green`, ` — checks failing: <names>`, or ` — checks pending`. A host that cannot be
 reached, or `gh` missing, appends nothing and prints the line as it would offline.
 Asking the host never stops the view and never writes a file.
+
+A task at `in_review` or `cancelled` with a `pr:` line also asks the host for the
+request's state, with one `gh pr view <url> --json state,mergeable` per task. An
+`in_review` task makes one more call, the `gh pr checks` above, so it makes two
+read-only calls and a `cancelled` task makes one. The state and the checks verdict
+share the `in_review` line:
+
+| Request | Line says |
+| :- | :- |
+| `MERGED` | ` — merged on the host` |
+| `CLOSED` | ` — closed without merging` |
+| `OPEN`, `mergeable` `CONFLICTING` | ` — conflicting with main` |
+| `OPEN`, `mergeable` `MERGEABLE` | nothing: an open, clean request is what the line already means |
+| `OPEN`, `mergeable` `UNKNOWN` | ` — mergeability not computed yet` |
+
+The merged line stops at what the host says. It does not name the protocol's next
+step, because that rule belongs to the protocol and changed between versions.
+
+A `cancelled` task is counted, not listed, unless its `pr:` line names a request that
+is still `OPEN`. That task is listed as `<id> [cancelled] — open request, no longer
+valid: <url>`, so a human can close it. The factory never closes it.
+
+A host that cannot be reached, or `gh` missing or unauthenticated, prints the line
+as it would offline, with one note that the request states are unknown. It never stops
+the view.
