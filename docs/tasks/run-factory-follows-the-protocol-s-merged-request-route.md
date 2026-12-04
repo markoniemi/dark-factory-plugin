@@ -1,6 +1,6 @@
 ---
 id: run-factory-follows-the-protocol-s-merged-request-route
-status: plan_review
+status: in_progress
 priority: medium
 kind: task
 branch: task/run-factory-follows-the-protocol-s-merged-request-route
