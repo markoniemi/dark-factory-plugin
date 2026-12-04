@@ -116,3 +116,9 @@ name the file, change nothing.
    always stop on `plugin.json` so the human picks the number.
 3. **Is stopping on a text conflict the right first version?** Decision 3 says yes.
    The alternative is for the factory to resolve and then review. Confirm.
+
+### answers
+
+1. yes
+2. higher
+3. factory should resolve any merge conflict
