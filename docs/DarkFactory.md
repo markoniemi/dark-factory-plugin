@@ -244,6 +244,13 @@ backlog brackets live on `main` at every transition, and a task branch carries
 work only — it never writes `Tasks.md` or a task file. The protocol's **Where the
 state lives** is the rule; this section only says what it means for a pass.
 
+Before it reads anything, a pass fetches `origin` and compares `main` with it. Local
+`main` can be behind, and then the pass fast-forwards it, which is the only write.
+Local `main` can be ahead, with status commits nothing pushed, and then the pass
+reports how many. If the two have diverged, the pass stops and names both sets of
+commits, because neither copy is the state alone. Merging, rebasing and pushing are
+the human's, so the pass never does them.
+
 It means the pre-flight reads one copy. A pass reads `main`, which is where it
 already reads the backlog, and writes the status there too: the code is committed
 on the branch, then `main` gets the status, the brackets, `## AI review` and
