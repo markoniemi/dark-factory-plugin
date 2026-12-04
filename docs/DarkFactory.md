@@ -192,6 +192,26 @@ The 20-minute limit and the budget of 2 are fixed values in the skill text. A
 project that needs different values is waiting on the setting's home, which is
 still open.
 
+### Asking the host about an open review
+
+A task at `in_review` or `cancelled` with a `pr:` line gets one read-only query per
+pass and per status view: `gh pr view <url> --json state,mergeable`. An `in_review`
+task also gets one `gh pr checks <url>` for its verdict, so that task makes two
+read-only calls and a `cancelled` one makes one. The URL comes from the task file,
+never from the branch name, since a branch can be deleted once its request merges.
+
+The answer is reported, not acted on. A merged request is said to be merged on the
+host and stops there. The step after it is the protocol's to define, and the
+protocol changed between versions, so the factory's text does not state it. A
+conflicting request is reported as conflicting, and the conflict is not fixed here.
+That is the `merge master` question, and a conflict goes to a human.
+
+A `cancelled` task with an open request is reported as open and no longer valid. The
+factory never closes it. Closing a request is the human's, the same as the status.
+
+If the host cannot be reached, the line prints as it would offline, with one note
+that the request states are unknown, and the pass goes on.
+
 ## The two skills
 
 * `/dark-factory:factory-status` — read-only. What waits on the factory, what
