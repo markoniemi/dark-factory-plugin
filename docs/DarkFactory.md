@@ -299,6 +299,13 @@ the count, what was fixed in which commit, what was left — so the human readin
 the gate sees what the machine already caught. An unfixed finding never stops a
 pass; a failing test or build met while fixing one still does.
 
+Before the review runs, a branch that `main` has moved past is brought up to date
+with a merge, never a rebase, so the review sees the code that will land. A conflict
+is resolved by the factory, and the review then reads the resolution. The one
+exception is a `"version"` line in `plugin.json`, which takes the higher version.
+Nothing here rewrites history or pushes: the merge is committed on the branch, and
+pushing is the normal request step.
+
 ## Run it unattended
 
 Repetition is the caller's job, and there are three ways to do it — all of them
