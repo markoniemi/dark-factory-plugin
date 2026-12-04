@@ -100,6 +100,20 @@ set.
 Skip it when `review_skill` is `off`, and when the task committed no code — a
 decision record has no diff to review.
 
+**Bring the branch up to date first.** If `main` has moved since the branch was cut
+(`git merge-base --is-ancestor main <branch>` fails), run `git merge main` on the
+branch, before any reviewer runs, so the review and the request see the code that
+will land. Without a branch there is nothing to merge.
+
+* Clean merge → commit it on the branch, and record `base: main moved, merged <sha>`
+  in `## AI review`.
+* Conflicts → resolve them. A `"version"` line in `plugin.json` resolves to the
+  higher of the two versions. Any other conflict is resolved by the factory from the
+  task's plan and both sides, and the reviewers below review that resolution. Record
+  `base: conflicts resolved in <files>`.
+* A merge that cannot be committed at all → `git merge --abort`, stop the task, and
+  name the files. This is a git error, so it stops the pass as one always does.
+
 1. **Pick the reviewers.** `review_skill` (user config, default `auto`) names
    them. It is a comma-separated list: each entry is a skill or slash command,
    invoked verbatim, and they run one after another on the same diff. `auto`
