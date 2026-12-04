@@ -183,3 +183,23 @@ The skill text, `docs/DarkFactory.md`, and the `What the factory never does` lis
 say a human sets `approved` and the factory lands it, which is the pre-0.18.0 rule.
 Dark-factory adds no rules of its own, so it follows the protocol. Update these
 together, and only after the protocol version that has the route is the enabled one.
+
+### resolve conflicts on a task branch [draft, medium]
+
+A task branch can conflict with `main` once `main` moves on, and then its request
+cannot merge. This happened to PR #7 (`pre-flight syncs main with origin`): it went
+`CONFLICTING` when PR #6 merged, because both edit `run-factory` and the manifest
+version. Nothing brings the branch up to date with `main`, so a human has to.
+
+The task should bring `main` into the branch and resolve what conflicts, so the
+request can merge. Two shapes, and the entry does not choose:
+
+* **Clean merge:** the factory merges `main` into the branch. This is the step
+  `merge master` describes, so the two should be one task, not two.
+* **Conflicting merge:** either the factory stops and names the files for a human,
+  or it resolves them and runs the AI review on the resolution. Resolving code the
+  factory did not write, without a human reading it, is a decision, so it belongs
+  to the plan, not to this entry.
+
+Version-number collisions in `plugin.json` are the common case. The rule for those
+is the higher version wins, and the plan should say whether the factory applies it.
