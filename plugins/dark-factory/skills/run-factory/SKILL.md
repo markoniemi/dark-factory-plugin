@@ -44,12 +44,15 @@ Only transitions the protocol gives to the agent:
 | `changes_requested` | fix what the review asked, AI review, set `in_review` |
 | `approved` | land it as `approved` → `done` says |
 | `in_progress` | a task left half-done: continue it |
+| `in_review` with a merged request | follow `/task:task` for the transition the protocol gives from here, if it gives one; otherwise nothing. The protocol says what a merge means, not this skill |
 
 ## What the factory never does
 
 * `draft` → anything, `plan_review` → `planned` or `planning`, `in_review` →
-  `approved`, any `cancelled`. Those are a human's. A `draft`, `plan_review`,
-  `in_review` or `cancelled` task is skipped, not nudged.
+  `approved` or `changes_requested`, any `cancelled`. Those are a human's. A
+  `draft`, `plan_review` or `cancelled` task is skipped, not nudged. An `in_review`
+  task is skipped too, with one exception: a merged request goes wherever the
+  protocol sends it, and nothing else from `in_review` is the factory's.
 * Implement a task sitting at `plan_review`. Reaching `planned` is what says a
   human read the plan, and the pass that wrote the plan is not the one that
   clears it.

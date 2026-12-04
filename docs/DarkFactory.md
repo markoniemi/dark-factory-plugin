@@ -23,7 +23,8 @@ needs no permission model of its own.
 | `planning` → `plan_review` | Factory: writes the plan |
 | `plan_review` → `planned` / `planning` | Human: reads the plan |
 | `planned` → `in_progress` → `in_review` | Factory: code, tests, docs, the AI review, `## How to review` |
-| `in_review` → `approved` / `changes_requested` | Human: reads the diff |
+| `in_review` → `approved` / `changes_requested` | Human: reads the diff, and merges the request when there is one |
+| `in_review` with a merged request → `done` | Protocol: the agent takes it, when the protocol gives the route |
 | `changes_requested` → `in_review` | Factory: fixes what the review asked |
 | `approved` → `done` | Factory: merges the branch, or waits for the host to merge the request |
 | any → `cancelled` | Human |
