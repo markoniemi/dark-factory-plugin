@@ -1,6 +1,6 @@
 ---
 id: resolve-conflicts-on-a-task-branch
-status: plan_review
+status: in_progress
 priority: medium
 kind: task
 branch: task/resolve-conflicts-on-a-task-branch
