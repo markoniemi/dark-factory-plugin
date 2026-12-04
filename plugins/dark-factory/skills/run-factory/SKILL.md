@@ -100,9 +100,12 @@ set.
 Skip it when `review_skill` is `off`, and when the task committed no code — a
 decision record has no diff to review.
 
-**Bring the branch up to date first.** If `main` has moved since the branch was cut
-(`git merge-base --is-ancestor main <branch>` fails), run `git merge main` on the
-branch, before any reviewer runs, so the review and the request see the code that
+**Bring the branch up to date first.** This runs only on a route into `in_review`
+from `in_progress` or `changes_requested`, never on a task already at `in_review`,
+which the factory does not act on. Local `main` is current here, because the pass's
+sync step has run before any task is touched. If `main` has moved since the branch
+was cut (`git merge-base --is-ancestor main <branch>` fails), run `git merge main` on
+the branch, before any reviewer runs, so the review and the request see the code that
 will land. Without a branch there is nothing to merge.
 
 * Clean merge → commit it on the branch, and record `base: main moved, merged <sha>`
