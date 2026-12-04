@@ -1,10 +1,12 @@
 ---
 id: resolve-conflicts-on-a-task-branch
-status: in_progress
+status: in_review
 priority: medium
 kind: task
 branch: task/resolve-conflicts-on-a-task-branch
 ---
+
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/9
 
 A task branch can conflict with `main` once `main` moves on, and then its request
 cannot merge. This happened to PR #7 (`pre-flight syncs main with origin`): it went
@@ -122,3 +124,46 @@ name the file, change nothing.
 1. yes
 2. higher
 3. factory should resolve any merge conflict
+
+## AI review
+
+* Round 1 — reviewer: `/code-review` (built-in, the `auto` choice), run at `low` on
+  `main...task/resolve-conflicts-on-a-task-branch`. 2 findings. One important: the merge
+  step's scope was not explicit, so it could be read as applying to a task already at
+  `in_review`. Fixed in `b682e6c`: the step runs only on a route into `in_review` from
+  `in_progress` or `changes_requested`. One nit, the same commit: the step relied on
+  local `main` being current without saying so. Now it says the pass's sync has run
+  first.
+* Round 2 — `/code-review` (`low`) on `b682e6c` only. 0 findings.
+
+## How to review
+
+The work is on `task/resolve-conflicts-on-a-task-branch`, pull request #9: the change
+(`ceda632`) and the round 1 fixes (`b682e6c`). Version 0.10.0. It changes the
+factory's text and the manifest, not the protocol.
+
+1. See the shape of it:
+
+   ```
+   git diff --stat main...task/resolve-conflicts-on-a-task-branch
+   ```
+
+   Three files: `docs/DarkFactory.md`, `plugin.json`, and `run-factory/SKILL.md`.
+
+2. The new step sits before the reviewers in the AI review section, and it says it
+   runs only on a route into `in_review`. Read it on the branch:
+
+   ```
+   git show task/resolve-conflicts-on-a-task-branch:plugins/dark-factory/skills/run-factory/SKILL.md
+   ```
+
+**Not run, and not provable here.** The conflict path, a text conflict resolved by the
+factory, has not been run. This repository has no conflict to resolve right now, so the
+version-only rule and the factory-resolves-text rule are stated but untested. The plan's
+throwaway-branch check is the way to run it, and it has not been done.
+
+**Not run, and not done.**
+
+* **Checks on this request:** none reported, because the repository has no CI.
+* **Cancelling the `merge master` overlap** is the human's. The answer to the plan's
+  first question was yes, but the status is not mine to set.
