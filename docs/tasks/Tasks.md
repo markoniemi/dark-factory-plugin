@@ -184,7 +184,9 @@ say a human sets `approved` and the factory lands it, which is the pre-0.18.0 ru
 Dark-factory adds no rules of its own, so it follows the protocol. Update these
 together, and only after the protocol version that has the route is the enabled one.
 
-### resolve conflicts on a task branch [planning, medium]
+### resolve conflicts on a task branch [plan_review, medium]
+
+file: [resolve-conflicts-on-a-task-branch.md](resolve-conflicts-on-a-task-branch.md)
 
 A task branch can conflict with `main` once `main` moves on, and then its request
 cannot merge. This happened to PR #7 (`pre-flight syncs main with origin`): it went
