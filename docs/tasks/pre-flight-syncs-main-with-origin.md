@@ -1,6 +1,6 @@
 ---
 id: pre-flight-syncs-main-with-origin
-status: approved
+status: done
 priority: medium
 kind: task
 branch: task/pre-flight-syncs-main-with-origin
