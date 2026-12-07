@@ -109,7 +109,9 @@ Depends on `review signals`: this is one signal kind slotted into the schema tha
 task settles. Plan it after that one, or it invents a configuration the schema
 then contradicts.
 
-### Sonar url [planning, medium]
+### Sonar url [plan_review, medium]
+
+file: [sonar-url.md](sonar-url.md)
 
 If there is sonarqube, its result must be part of review. Need url and auth
 method.
