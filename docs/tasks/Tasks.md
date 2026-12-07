@@ -67,7 +67,7 @@ Priorities: `high` | `medium` | `low`.
 
 ## Backlog
 
-### feature: review signals [in_review, medium]
+### feature: review signals [done, medium]
 
 file: [review-signals.md](review-signals.md)
 
@@ -99,7 +99,9 @@ Two questions the plan must answer, because no existing task has:
 Out of scope: the signal kinds themselves. `CI/CD url` and `Sonar url` follow
 once the schema exists.
 
-### CI/CD url [planning, medium]
+### CI/CD url [plan_review, medium]
+
+file: [ci-cd-url.md](ci-cd-url.md)
 
 If there is CI/CD, its result must be part of review. Need url and auth method.
 
@@ -107,7 +109,9 @@ Depends on `review signals`: this is one signal kind slotted into the schema tha
 task settles. Plan it after that one, or it invents a configuration the schema
 then contradicts.
 
-### Sonar url [planning, medium]
+### Sonar url [plan_review, medium]
+
+file: [sonar-url.md](sonar-url.md)
 
 If there is sonarqube, its result must be part of review. Need url and auth
 method.
@@ -133,7 +137,7 @@ file: [init-skill.md](init-skill.md)
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
-### in_review tasks report their request's state [in_review, medium]
+### in_review tasks report their request's state [done, medium]
 
 file: [in-review-tasks-report-their-request-s-state.md](in-review-tasks-report-their-request-s-state.md)
 
@@ -155,7 +159,7 @@ agent, a rejected one to `changes_requested`, and the agent never writes `approv
 The installed task-plugin on this machine is 0.15.0, which has no such route, so this
 task is written against 0.18.0 and must not assume the enabled version.
 
-### pre-flight syncs main with origin [in_review, medium]
+### pre-flight syncs main with origin [done, medium]
 
 file: [pre-flight-syncs-main-with-origin.md](pre-flight-syncs-main-with-origin.md)
 
@@ -170,7 +174,7 @@ it has diverged, stop and report, naming the unpushed commits. Never merge or re
 unattended, since local `main` holds the status history. Whether `main` gets pushed is
 the human's call, so this task only reports it.
 
-### run-factory follows the protocol's merged-request route [in_review, medium]
+### run-factory follows the protocol's merged-request route [done, medium]
 
 file: [run-factory-follows-the-protocol-s-merged-request-route.md](run-factory-follows-the-protocol-s-merged-request-route.md)
 
@@ -184,7 +188,7 @@ say a human sets `approved` and the factory lands it, which is the pre-0.18.0 ru
 Dark-factory adds no rules of its own, so it follows the protocol. Update these
 together, and only after the protocol version that has the route is the enabled one.
 
-### resolve conflicts on a task branch [in_review, medium]
+### resolve conflicts on a task branch [done, medium]
 
 file: [resolve-conflicts-on-a-task-branch.md](resolve-conflicts-on-a-task-branch.md)
 
@@ -206,7 +210,9 @@ request can merge. Two shapes, and the entry does not choose:
 Version-number collisions in `plugin.json` are the common case. The rule for those
 is the higher version wins, and the plan should say whether the factory applies it.
 
-### sync main with origin merges state-only conflicts [draft, medium]
+### sync main with origin merges state-only conflicts [in_progress, medium]
+
+file: [sync-main-with-origin-merges-state-only-conflicts.md](sync-main-with-origin-merges-state-only-conflicts.md)
 
 The pre-flight rule stops on a diverged `main`, and that is the normal state, not an
 edge case. Local `main` gets a status commit at every transition, and the host gets

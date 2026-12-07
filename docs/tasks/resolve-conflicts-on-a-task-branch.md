@@ -1,6 +1,6 @@
 ---
 id: resolve-conflicts-on-a-task-branch
-status: in_review
+status: done
 priority: medium
 kind: task
 branch: task/resolve-conflicts-on-a-task-branch
