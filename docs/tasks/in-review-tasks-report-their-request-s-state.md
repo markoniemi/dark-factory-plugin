@@ -1,6 +1,6 @@
 ---
 id: in-review-tasks-report-their-request-s-state
-status: in_review
+status: done
 priority: medium
 kind: task
 branch: task/in-review-tasks-report-their-request-s-state
