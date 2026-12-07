@@ -99,7 +99,9 @@ Two questions the plan must answer, because no existing task has:
 Out of scope: the signal kinds themselves. `CI/CD url` and `Sonar url` follow
 once the schema exists.
 
-### CI/CD url [planning, medium]
+### CI/CD url [plan_review, medium]
+
+file: [ci-cd-url.md](ci-cd-url.md)
 
 If there is CI/CD, its result must be part of review. Need url and auth method.
 
