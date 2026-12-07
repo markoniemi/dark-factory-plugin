@@ -106,7 +106,9 @@ file: [init-skill.md](init-skill.md)
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
 
-### one implementation task per pass [planned, medium]
+### one implementation task per pass [in_progress, medium]
+
+file: [one-implementation-task-per-pass.md](one-implementation-task-per-pass.md)
 
 A pass that takes up to `max_tasks_per_run` (default 3) tasks costs too much and
 runs too long, mostly because of the check loop: up to 20 minutes per task, in a
