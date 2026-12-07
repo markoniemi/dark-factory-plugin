@@ -210,7 +210,7 @@ request can merge. Two shapes, and the entry does not choose:
 Version-number collisions in `plugin.json` are the common case. The rule for those
 is the higher version wins, and the plan should say whether the factory applies it.
 
-### sync main with origin merges state-only conflicts [in_progress, medium]
+### sync main with origin merges state-only conflicts [in_review, medium]
 
 file: [sync-main-with-origin-merges-state-only-conflicts.md](sync-main-with-origin-merges-state-only-conflicts.md)
 
