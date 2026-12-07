@@ -1,7 +1,7 @@
 {
   "name": "dark-factory",
   "displayName": "dark-factory",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Runs the task plugin's backlog unattended: each pass advances agent-owned transitions and stops at every human gate.",
   "author": { "name": "Marko Niemi", "url": "https://github.com/markoniemi" },
   "homepage": "https://github.com/markoniemi/dark-factory-plugin",
@@ -9,12 +9,6 @@
   "license": "MIT",
   "keywords": ["tasks", "automation", "backlog", "factory"],
   "userConfig": {
-    "max_tasks_per_run": {
-      "type": "number",
-      "title": "Tasks per run",
-      "description": "The most tasks one run-factory pass may advance.",
-      "default": 3
-    },
     "review_skill": {
       "type": "string",
       "title": "Reviewer for the AI review",

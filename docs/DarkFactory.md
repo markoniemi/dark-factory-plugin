@@ -73,12 +73,11 @@ to carry — and an uncommitted change is a dirty tree, which the next pass refu
 at its own pre-flight. A pass that meets `commit_state_changes: false` stops and
 says so.
 
-Three settings belong to this plugin (`/plugin` → configure, or
+Two settings belong to this plugin (`/plugin` → configure, or
 `claude plugin configure dark-factory`):
 
 | Option | Default | Means |
 | :- | :- | :- |
-| `max_tasks_per_run` | 3 | The most tasks one pass may advance |
 | `review_skill` | `auto` | Which reviewer reads the factory's own work before `in_review`. `off` skips the phase; any other value is a skill or slash command invoked verbatim |
 | `review_rounds` | 2 | The most review-and-fix cycles one task may run |
 
@@ -126,7 +125,6 @@ The rule earns its place by predicting the one mistake already made:
 
 | Setting | Acted on by | Useful with `task` alone | Belongs to |
 | :- | :- | :- | :- |
-| `max_tasks_per_run` | the pass | no — `task` has no pass | this plugin |
 | `review_skill` | the AI review | no — `task` has no review phase | this plugin |
 | `review_rounds` | the AI review | no | this plugin |
 | a pull request host | the protocol, which opens the request | yes | `task` |
@@ -220,12 +218,17 @@ that the request states are unknown, and the pass goes on.
 * `/dark-factory:run-factory` — one pass. Given a task name,
   `/dark-factory:run-factory <task>` advances that one task and nothing else,
   which is how a single change is tested without waiting for a whole pass. The
-  pre-flight and the report are the same; `max_tasks_per_run` does not apply.
+  pre-flight and the report are the same, and a named run does no housekeeping.
 
-A pass is deliberately small. It takes the highest-priority actionable tasks, up
-to `max_tasks_per_run`, advances each by one transition, commits as the protocol
-says, and **stops the whole pass** at the first failing test, failed build or git
-error. It ends with one line per task it touched (`<id>: <from> → <to>`) and one
+A pass is deliberately small. It does **at most one model task**: one plan written,
+or one task implemented or fixed. A task left at `in_progress` goes first, and
+otherwise the highest-priority one is taken. Before that it does all the
+**housekeeping** that is due, with no limit: landing `approved` tasks, moving
+`in_review` tasks whose request merged, and deleting the local branch of a
+`cancelled` task. Housekeeping is git and `gh` work and cheap. The model task is
+where the cost and the 20-minute check wait are, so a pass never takes two. A pass
+commits as the protocol says, and **stops the whole pass** at the first failing
+test, failed build or git error. It ends with one line per task it touched (`<id>: <from> → <to>`) and one
 line per task waiting on a human, so the log of a long run reads as the factory's
 history.
 
@@ -254,6 +257,14 @@ survives. A conflict under `docs/tasks/` is state, and local's side is kept, sin
 local `main` is the state. A conflict anywhere else aborts the merge and stops the
 pass with the files named. Rebasing and pushing are the human's, so the pass never
 does them.
+
+Keeping local's side keeps local's **whole file**. If the host also changed another
+part of that file, for example a backlog entry added to `Tasks.md` through a pull
+request, that change is dropped without an error. The merge commit still has both
+parents, so the change can be recovered, and the report names the file. Conflicts
+like this are common while `main` is unpushed: a task branch cut from local `main`
+carries the unpushed status commits, so the host's squash of that branch brings the
+same `docs/tasks/` changes back. Pushing `main` before a request merges avoids them.
 
 It means the pre-flight reads one copy. A pass reads `main`, which is where it
 already reads the backlog, and writes the status there too: the code is committed
