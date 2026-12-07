@@ -255,6 +255,14 @@ local `main` is the state. A conflict anywhere else aborts the merge and stops t
 pass with the files named. Rebasing and pushing are the human's, so the pass never
 does them.
 
+Keeping local's side keeps local's **whole file**. If the host also changed another
+part of that file, for example a backlog entry added to `Tasks.md` through a pull
+request, that change is dropped without an error. The merge commit still has both
+parents, so the change can be recovered, and the report names the file. Conflicts
+like this are common while `main` is unpushed: a task branch cut from local `main`
+carries the unpushed status commits, so the host's squash of that branch brings the
+same `docs/tasks/` changes back. Pushing `main` before a request merges avoids them.
+
 It means the pre-flight reads one copy. A pass reads `main`, which is where it
 already reads the backlog, and writes the status there too: the code is committed
 on the branch, then `main` gets the status, the brackets, `## AI review` and
