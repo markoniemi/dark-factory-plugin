@@ -1,6 +1,6 @@
 ---
 id: sync-main-with-origin-merges-state-only-conflicts
-status: in_review
+status: done
 priority: medium
 kind: task
 branch: task/sync-main-with-origin-merges-state-only-conflicts
