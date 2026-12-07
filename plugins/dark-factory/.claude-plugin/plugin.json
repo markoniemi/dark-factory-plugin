@@ -1,7 +1,7 @@
 {
   "name": "dark-factory",
   "displayName": "dark-factory",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Runs the task plugin's backlog unattended: each pass advances agent-owned transitions and stops at every human gate.",
   "author": { "name": "Marko Niemi", "url": "https://github.com/markoniemi" },
   "homepage": "https://github.com/markoniemi/dark-factory-plugin",

@@ -25,12 +25,22 @@ the protocol disagree, the protocol wins.
    `git rev-list --left-right --count main...origin/main`. Then:
    * behind only → `git merge --ff-only origin/main` on `main`. If that fails, stop and report.
    * ahead only → continue, and report how many commits are not pushed.
-   * diverged (ahead and behind both above zero) → **stop the pass**, naming the
-     unpushed commits and the host's commits. A named run stops too.
+   * diverged (ahead and behind both above zero) → `git merge --no-edit origin/main`
+     on `main`. This is the normal state after a request merges: local `main` has
+     status commits, and the host has its squash.
+     * Clean merge → continue, and report the merge.
+     * Conflicts, every one under `docs/tasks/` → keep local's side of each file:
+       `git checkout --ours -- <file>` and `git add <file>`, or `git rm <file>` when
+       local deleted it. Then `git commit --no-edit`, continue, and name the files in
+       the report. Local `main` is the state, so its side is the one kept.
+     * Any conflict outside `docs/tasks/` → `git merge --abort`, **stop the pass**,
+       and name the conflicting files. A named run stops too.
    * up to date → continue, and report `main: in sync`.
 
-   The fast-forward is the only write this step makes. Never merge, rebase, reset or
-   push here: local `main` holds the status history, and pushing it is the human's.
+   The fast-forward and the merge are the only writes this step makes. A merge keeps
+   every commit on both sides, so the status history survives it. Never rebase, reset
+   or push here: pushing `main` is the human's. After a merge local `main` is ahead
+   only, so the next pass continues and reports the unpushed count.
    If the fetch fails because the host cannot be reached, continue on local `main`,
    and report `main: host not checked`, so a human reading the log knows the state
    may be stale.
@@ -251,7 +261,8 @@ a success.
 
 The sync outcome is one line before the task lines: `main: in sync`, `main:
 fast-forwarded to origin (<n> commits)`, `main: <n> commits not pushed`, `main:
-diverged — stopped`, or `main: host not checked`.
+merged origin (<n> commits)`, `main: merged origin, kept local in <files>`, `main:
+diverged — conflicts in <files>, stopped`, or `main: host not checked`.
 
 Every status in the report is `main`'s, which is the only copy read, so a human
 reading `main` after a pass sees exactly what the pass acted on.

@@ -247,9 +247,13 @@ state lives** is the rule; this section only says what it means for a pass.
 Before it reads anything, a pass fetches `origin` and compares `main` with it. Local
 `main` can be behind, and then the pass fast-forwards it, which is the only write.
 Local `main` can be ahead, with status commits nothing pushed, and then the pass
-reports how many. If the two have diverged, the pass stops and names both sets of
-commits, because neither copy is the state alone. Merging, rebasing and pushing are
-the human's, so the pass never does them.
+reports how many. If the two have diverged, which is normal once a request merges
+(local has status commits, the host has its squash), the pass merges `origin/main`
+into `main`. A merge keeps every commit on both sides, so the status history
+survives. A conflict under `docs/tasks/` is state, and local's side is kept, since
+local `main` is the state. A conflict anywhere else aborts the merge and stops the
+pass with the files named. Rebasing and pushing are the human's, so the pass never
+does them.
 
 It means the pre-flight reads one copy. A pass reads `main`, which is where it
 already reads the backlog, and writes the status there too: the code is committed
