@@ -79,7 +79,8 @@ and the report says so. This skill does not say what a merge means.
 
 * `draft` → anything, `plan_review` → `planned` or `planning`, `in_review` →
   `approved` or `changes_requested`, any `cancelled`. Those are a human's. A
-  `draft`, `plan_review` or `cancelled` task is skipped, not nudged. An `in_review`
+  `draft` or `plan_review` task is skipped, not nudged, and a `cancelled` one gets
+  only the protocol's cleanup. An `in_review`
   task is skipped too, with one exception: a merged request goes wherever the
   protocol sends it, and nothing else from `in_review` is the factory's.
 * Implement a task sitting at `plan_review`. Reaching `planned` is what says a
@@ -201,14 +202,21 @@ while the factory works stops the pass.
    two → stop and say which, because guessing which task to run unattended is
    worse than doing nothing. A named task the factory does not own (`draft`,
    `plan_review`, `in_review`, `cancelled`) is not nudged: say which gate it
-   waits at and stop.
-   `max_tasks_per_run` is not consulted — a named run is one task.
-2. **No argument?** Order candidates: `high` before `medium` before `low`, then
-   backlog order, and take at most `max_tasks_per_run` (user config, default 3).
+   waits at and stop. A named run touches that one task and does no housekeeping.
+2. **No argument?** A pass does two kinds of work, in this order:
+   * **Housekeeping, with no limit:** every `approved` task, every `in_review` task
+     whose request is merged, and every `cancelled` task that still has a local
+     branch to delete, in backlog order. This is git and `gh` work only.
+   * **At most one model task:** one task at `planning`, `planned`,
+     `changes_requested` or `in_progress`. Writing a plan counts as that one task.
+     A task at `in_progress` goes first, because it is work already started.
+     Otherwise take `high` before `medium` before `low`, then backlog order.
+
    An entry counts as a candidate when its status is one of the factory's,
    whether or not it has a task file yet.
 3. For each candidate, run the transition from the table by following
-   `/task:task <name>`.
+   `/task:task <name>`. A `cancelled` task gets only the protocol's cleanup, and its
+   status never changes.
 4. **Stop the whole pass** at the first failing local test, failed local build or
    git error. Leave that task as it is, say what failed, and do not try the next
    task. A failing **remote** check is not one of these: it is a finding handled in

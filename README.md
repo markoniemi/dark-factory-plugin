@@ -25,7 +25,8 @@ Requires the `task` plugin.
 
 ## Guardrails
 
-* At most `max_tasks_per_run` tasks per pass (default 3); stops at first failure.
+* At most one model task per pass (a plan or an implementation), plus housekeeping:
+  landing merged and approved tasks. Stops at first failure.
 * Reviews its own diff before `in_review` (`review_skill`, `review_rounds`) and
   records what it fixed and what it left.
 * Never sets `planned`, `approved` or `cancelled`, never leaves `draft`, never
