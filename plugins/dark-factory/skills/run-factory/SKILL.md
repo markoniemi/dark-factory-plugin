@@ -171,7 +171,8 @@ are still pending when the status would be set. This step is inside the same
 transition as the AI review, and it runs only when `create_pull_request` is on and
 the transition has pushed and opened the request. Order on that route: commit,
 AI review and its fixes, push, open the request, write `pr:`, **then this loop**,
-then set `in_review`.
+then set `in_review` only when every check is green, or when the budget is spent with
+the failure recorded. A pass that ends without a verdict leaves the task at `in_progress`.
 
 1. **Wait for the checks.** Read the `pr:` line and run `gh pr checks <url>` — the
    URL the host wrote, never one built here. Poll about once a minute until no check
@@ -179,19 +180,26 @@ then set `in_review`.
 2. **Read the verdict.** Every check green → the loop ends. A failing check is a
    finding: triage it as step 2 of the AI review, fix what is in scope, commit,
    push, and go back to 1.
-3. **Own budget.** At most **2** remote fix rounds, counted apart from
-   `review_rounds`, so a red build cannot starve the local reviewer of its rounds.
-4. **Timeout.** If checks are still pending after **20 minutes**, stop waiting. Set
-   `in_review` anyway with "checks never settled" recorded in the task file, and
-   name it on the task's report line.
+3. **Own budget.** At most **2** remote fix rounds **in total per task, across
+   passes**, counted apart from `review_rounds`, so a red build cannot starve the local
+   reviewer of its rounds. The count is read from the task file's `## Check loop`
+   section before the loop starts, and one line is appended there after each round:
+   `pass <date>: round <n>, <checks failing or green>`. Only the factory writes that
+   section; the protocol never reads it.
+4. **Timeout.** If checks are still pending after **20 minutes**, stop waiting. Leave
+   the task at `in_progress` with "checks never settled" recorded in the task file, no
+   round spent, and name it on the task's report line. The next pass retries it.
 5. **Host unreadable.** If `gh pr checks` cannot run — missing, unauthenticated, or
-   the host unreachable — record "checks unreadable" in the task file and set
-   `in_review`. Say so in the report. This never stops the pass: an unreachable
-   host is not a failing test.
+   the host unreachable — leave the task at `in_progress` with "checks unreadable"
+   recorded, no round spent. Say so in the report. This never stops the pass: an
+   unreachable host is not a failing test, and the next pass retries it.
 
-A remote check failure that is not fixed is a review result, like an open AI
-finding: it reaches `in_review` recorded. Only a local test or build that fails
-while the factory works stops the pass.
+The loop runs until every check is green or the budget is spent. A red check with the
+budget spent goes to `in_review` with `checks failing: <names>` recorded: the one red
+path the protocol's gate allows. A pass that ends without a verdict (a check that never
+settles, an unreadable host) leaves the task at `in_progress` with the reason recorded,
+and the next pass resumes it at this loop, not at the implementation. A local test or
+build that fails while the factory works stops the pass.
 
 ## The pass
 
@@ -245,8 +253,10 @@ constructed from the remote, because the host wrote it and a guessed URL is wors
 than none. No `pr:` line → the line is unchanged.
 
 A task at `in_review` whose `pr:` line exists also carries the check verdict from
-the check loop: ` — checks green`, ` — checks failing: <names>`, ` — checks never
-settled`, or ` — checks unreadable`.
+the check loop: ` — checks green`, or ` — checks failing: <names>, budget spent`. A
+task still at `in_progress` after a red or unreadable pass reports ` — waiting:
+checks failing, <n> rounds left`, ` — waiting: checks never settled`, or ` — waiting:
+checks unreadable`.
 
 A task at `in_review` or `cancelled` with a `pr:` line also carries the request's
 state, from one `gh pr view <url> --json state,mergeable`. An `in_review` task makes

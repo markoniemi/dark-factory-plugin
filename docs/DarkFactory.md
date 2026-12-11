@@ -143,12 +143,11 @@ right-hand column, and the **reading**, needed in both. They can part company �
 `task` could read `gh pr checks` at `approved` → `done` while owning no CI
 setting at all, because with a request there is no setting to own.
 
-A failing check **records, it does not gate.** The status it would gate,
-`in_review` → `approved`, is a human's, and the verdict arrives after the
-transition that would have been gated: CI starts at the push, and the protocol
-pushes, opens the request and sets `in_review` without pausing, so the checks are
-pending at that instant. A pass therefore reads them later, on a task already
-sitting at `in_review`, and reports — it cannot move the status.
+A failing check **gates `in_review`.** The loop in `### Signals` below waits for the
+checks before the status is set, so a task reaches `in_review` only with every check
+green, or with its failure recorded once the fix budget is spent. The protocol's gate
+(`task-plugin`, `in_progress` → `in_review`) requires that. The status that would
+still follow, `in_review` → `approved`, stays a human's.
 
 What a build failure the factory *can* see in time still does is unchanged: a
 test or build that fails while the factory is working stops the pass, as it
@@ -178,9 +177,12 @@ off there is no check to read, and nothing here changes that.
 **The loop.** After the request is opened and before `in_review` is set, the factory
 waits for the checks, triages a failure like a review finding, fixes what is in
 scope, pushes, and waits again. The wait is bounded at 20 minutes, and the fix
-rounds have their own budget of 2, apart from `review_rounds`. A check that
-does not settle or cannot be read is recorded and the task goes to `in_review`
-anyway. Only a local test or build failure stops the pass.
+rounds have their own budget of 2 **in total per task, across passes**, apart from
+`review_rounds`. The loop runs until the checks are green or the budget is spent. A
+check that does not settle or cannot be read leaves the task at `in_progress`, and the
+next pass resumes it at the loop. A red check once the budget is spent goes to
+`in_review` with the failure recorded. Only a local test or build failure stops the
+pass.
 
 **A signal never moves a status.** A red check does not set `changes_requested`
 and a green one does not set `approved`. The status it would gate is a human's,
