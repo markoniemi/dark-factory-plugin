@@ -1,6 +1,6 @@
 ---
 id: use-agents
-status: plan_review
+status: cancelled
 priority: low
 kind: task
 branch: task/use-agents

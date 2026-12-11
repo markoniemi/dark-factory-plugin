@@ -1,6 +1,6 @@
 ---
 id: one-implementation-task-per-pass
-status: in_review
+status: done
 priority: medium
 kind: task
 branch: task/one-implementation-task-per-pass
