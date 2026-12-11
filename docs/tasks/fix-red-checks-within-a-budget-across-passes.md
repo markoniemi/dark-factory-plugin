@@ -1,6 +1,6 @@
 ---
 id: fix-red-checks-within-a-budget-across-passes
-status: planned
+status: in_progress
 priority: medium
 kind: task
 branch: task/fix-red-checks-within-a-budget-across-passes

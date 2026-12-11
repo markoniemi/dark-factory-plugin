@@ -86,7 +86,7 @@ method.
 
 Depends on `review signals`, for the same reason as `CI/CD url`.
 
-### fix red checks within a budget across passes [planned, medium]
+### fix red checks within a budget across passes [in_progress, medium]
 
 file: [fix-red-checks-within-a-budget-across-passes.md](fix-red-checks-within-a-budget-across-passes.md)
 
