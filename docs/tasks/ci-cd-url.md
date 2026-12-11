@@ -1,6 +1,6 @@
 ---
 id: ci-cd-url
-status: plan_review
+status: cancelled
 priority: medium
 kind: task
 branch: task/ci-cd-url
