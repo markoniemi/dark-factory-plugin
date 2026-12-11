@@ -67,7 +67,7 @@ Priorities: `high` | `medium` | `low`.
 
 ## Backlog
 
-### CI/CD url [plan_review, medium]
+### CI/CD url [cancelled, medium]
 
 file: [ci-cd-url.md](ci-cd-url.md)
 
@@ -86,11 +86,32 @@ method.
 
 Depends on `review signals`, for the same reason as `CI/CD url`.
 
-### merge master [plan_review, medium]
+### fix red checks within a budget across passes [planned, medium]
 
-file: [merge-master.md](merge-master.md)
+file: [fix-red-checks-within-a-budget-across-passes.md](fix-red-checks-within-a-budget-across-passes.md)
 
-When the factory is running, it may be necessary to merge from master before the review. This could be a config.
+Depends on the protocol entry `only green checks reach in_review` in `task-plugin`,
+which sets the gate: `in_review` only when every check is green, or red with
+`checks failing: <names>` recorded in the task file. This entry is the factory's side.
+
+- Today `run-factory`'s check loop does 2 fix rounds, then sets `in_review` even when
+  red. The gate above forbids that, so the loop must change.
+- The budget is the factory's own: 2 remote fix rounds in total per task, counted
+  across passes. It resets on no pass, because a red task left at `in_progress` would
+  otherwise retry forever.
+- Where the counter lives is the factory's choice, not the protocol's. Use a line in
+  the task file that only the factory writes, for example `## Check loop`, so the
+  protocol never reads it.
+- Red with budget left → stay `in_progress`, record `checks failing: <names>` and the
+  rounds used, and let the next pass continue, since `in_progress` is already first in
+  line.
+- Red with no budget left → `in_review` with the failure recorded, the only red path
+  the gate allows. The report line flags it.
+- Housekeeping stays read-only: it reports red checks on `in_review` tasks and never
+  fixes them.
+- Verification: a request with one failing check, run the pass twice. Pass 1 uses its
+  rounds and stays `in_progress`. Pass 2 finds the budget spent and sets `in_review`
+  with the failure recorded. Needs a request-enabled project.
 
 ### use agents [cancelled, low]
 
@@ -106,7 +127,7 @@ file: [init-skill.md](init-skill.md)
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
 
-### one implementation task per pass [in_review, medium]
+### one implementation task per pass [approved, medium]
 
 file: [one-implementation-task-per-pass.md](one-implementation-task-per-pass.md)
 
