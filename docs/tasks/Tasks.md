@@ -106,7 +106,7 @@ file: [init-skill.md](init-skill.md)
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
 
-### one implementation task per pass [in_progress, medium]
+### one implementation task per pass [in_review, medium]
 
 file: [one-implementation-task-per-pass.md](one-implementation-task-per-pass.md)
 
