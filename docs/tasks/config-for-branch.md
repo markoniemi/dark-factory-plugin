@@ -1,6 +1,6 @@
 ﻿---
 id: config-for-branch
-status: planned
+status: in_progress
 priority: high
 kind: task
 branch: task/config-for-branch

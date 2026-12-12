@@ -126,7 +126,7 @@ Human sets the task file; the brackets in `Tasks.md` are a mirror only.
 - Verification: change a bracket by hand, run a pass, and the bracket returns to the
   file's value. An entry with no file is reported and left alone.
 
-### task: config for branch [planned, high]
+### task: config for branch [in_progress, high]
 
 file: [config-for-branch.md](config-for-branch.md)
 
