@@ -76,6 +76,7 @@ Only transitions the protocol gives to the agent:
 | `approved` | land it as `approved` → `done` says |
 | `in_progress` | a task left half-done: continue it |
 | `in_review` with a merged request | follow `/task:task` for the next transition from here |
+| `in_review` with an open request | answer new comments: reply on the host and record under `## Comments`; the status stays `in_review` |
 
 The protocol says whether there is one. If it gives none, the task stays where it is
 and the report says so. This skill does not say what a merge means.
@@ -85,9 +86,10 @@ and the report says so. This skill does not say what a merge means.
 * `draft` → anything, `plan_review` → `planned` or `planning`, `in_review` →
   `approved` or `changes_requested`, any `cancelled`. Those are a human's. A
   `draft` or `plan_review` task is skipped, not nudged, and a `cancelled` one gets
-  only the protocol's cleanup. An `in_review`
-  task is skipped too, with one exception: a merged request goes wherever the
-  protocol sends it, and nothing else from `in_review` is the factory's.
+  only the protocol's cleanup. An `in_review` task is skipped too, with two
+  exceptions: a merged request goes wherever the protocol sends it, and an open
+  request gets its new comments answered. Replying and recording are not transitions,
+  so they are the factory's; approving, requesting changes and merging are not.
 * Implement a task sitting at `plan_review`. Reaching `planned` is what says a
   human read the plan, and the pass that wrote the plan is not the one that
   clears it.
@@ -221,6 +223,14 @@ build that fails while the factory works stops the pass.
    * **Housekeeping, with no limit:** every `approved` task, every `in_review` task
      whose request is merged, and every `cancelled` task that still has a local
      branch to delete, in backlog order. This is git and `gh` work only.
+   * **Comment answers, with no limit:** every `in_review` task with an open request.
+     The factory reads its comments and reviews, replies on the host, and records each
+     comment under `## Comments` on `main` as `acted: <what was said>` or
+     `declined: <reason>`. It skips any comment already recorded, so a second pass with
+     no new comments replies to nothing. It never changes code here: a comment that
+     asks for a change gets a reply saying so, and is recorded as
+     `declined: change requested; a human sets changes_requested`. The task stays
+     `in_review`, and the reply is not a transition.
    * **At most one model task:** one task at `planning`, `planned`,
      `changes_requested` or `in_progress`. Writing a plan counts as that one task.
      A task at `in_progress` goes first, because it is work already started.
@@ -263,6 +273,10 @@ the check loop: ` — checks green`, or ` — checks failing: <names>, budget sp
 task still at `in_progress` after a red or unreadable pass reports ` — waiting:
 checks failing, <n> rounds left`, ` — waiting: checks never settled`, or ` — waiting:
 checks unreadable`.
+
+A task at `in_review` with an open request also reports its comments: ` — comments: <n> new, <m> answered`,
+with `<n>` the new comments this pass and `<m>` how many were recorded in total, or
+` — comments: none new` when the pass found nothing to answer.
 
 A task at `in_review` or `cancelled` with a `pr:` line also carries the request's
 state, from one `gh pr view <url> --json state,mergeable`. An `in_review` task makes
