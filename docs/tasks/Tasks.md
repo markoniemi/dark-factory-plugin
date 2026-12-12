@@ -76,12 +76,6 @@ method.
 
 Depends on `review signals`, for the same reason as `CI/CD url`.
 
-### use agents [cancelled, low]
-
-file: [use-agents.md](use-agents.md)
-
-- factory will probably use agents. Should there be a config for using agents? Or should that config be in task-plugin?
-
 ### init skill [plan_review, low]
 
 file: [init-skill.md](init-skill.md)
@@ -89,27 +83,6 @@ file: [init-skill.md](init-skill.md)
 - Init skill that reads config values from project files or asks them from user.
 - Checks that there is task-plugin present or skills required for running tasks. Runs task-plugin init if not found?
 
-
-### one implementation task per pass [done, medium]
-
-file: [one-implementation-task-per-pass.md](one-implementation-task-per-pass.md)
-
-A pass that takes up to `max_tasks_per_run` (default 3) tasks costs too much and
-runs too long, mostly because of the check loop: up to 20 minutes per task, in a
-row. Running the tasks as parallel agents was considered and dropped (see the
-cancelled `use agents`). Instead, a pass should do at most one task's model work,
-plus whatever housekeeping is due.
-
-* **Housekeeping, every pass, no limit:** `approved` → `done`, `in_review` with a
-  merged request → `done`, and the cleanup when a `cancelled` task is picked up.
-  This is git and `gh` work, cheap and mechanical.
-* **At most one model task per pass:** one of `planning`, `planned`,
-  `changes_requested` or `in_progress`. Writing a plan counts as that one task. A
-  task left at `in_progress` goes first, so a pass finishes old work before it
-  starts new work.
-* **`max_tasks_per_run` is removed.** The fixed limit of one replaces it. It is
-  mentioned in `plugin.json`, `run-factory/SKILL.md`, `docs/DarkFactory.md` and
-  `docs/SkillSize.md`.
 
 ### bracket mirror follows the task file [cancelled, medium]
 
@@ -125,24 +98,3 @@ Human sets the task file; the brackets in `Tasks.md` are a mirror only.
   changes the Backlog mirror rule this relies on.
 - Verification: change a bracket by hand, run a pass, and the bracket returns to the
   file's value. An entry with no file is reported and left alone.
-
-### task: config for branch [done, high]
-
-file: [config-for-branch.md](config-for-branch.md)
-
-The factory names `main` in its commands and its reading of the state. The protocol
-now has a `main_branch` key in the `Tasks.md` frontmatter (default `main`), so a
-backlog on `master` or `develop` can run.
-
-- Read `main_branch` from the frontmatter of `docs/tasks/Tasks.md`, default `main`,
-  validated as the protocol says (`git check-ref-format --branch`, and the branch must
-  exist locally). A bad value stops the pass and is reported.
-- Use it everywhere the factory writes or reads `main`: the housekeeping commits, the
-  `approved` → `done` merge, the base of a request, and the check that a backlog has
-  `commit_state_changes` on.
-- The rule "`main` is the state" in `docs/DarkFactory.md` and the run-factory skill
-  reads as "the `main_branch` branch".
-- Depends on the protocol entry `config for branch` in `task-plugin`, which defines the
-  key and is awaiting approval there.
-- Verification: a throwaway repo on `master` runs one full pass. The same repo with
-  `main_branch` unset behaves as before.
