@@ -266,9 +266,10 @@ Keeping local's side keeps local's **whole file**. If the host also changed anot
 part of that file, for example a backlog entry added to `Tasks.md` through a pull
 request, that change is dropped without an error. The merge commit still has both
 parents, so the change can be recovered, and the report names the file. Conflicts
-like this are common while `main` is unpushed: a task branch cut from local `main`
-carries the unpushed status commits, so the host's squash of that branch brings the
-same `docs/tasks/` changes back. Pushing `main` before a request merges avoids them.
+like this no longer come from the cut point: a task branch is cut from
+`origin/<main_branch>` when that exists, so the unpushed status commits on local
+`main` stay out of the request, and the host's squash brings only the task's code.
+A task branch cut from local `main` would carry those status commits back in.
 
 It means the pre-flight reads one copy. A pass reads `main`, which is where it
 already reads the backlog, and writes the status there too: the code is committed

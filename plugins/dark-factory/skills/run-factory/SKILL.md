@@ -118,11 +118,12 @@ decision record has no diff to review.
 
 **Bring the branch up to date first.** This runs only on a route into `in_review`
 from `in_progress` or `changes_requested`, never on a task already at `in_review`,
-which the factory does not act on. Local `main` is current here, because the pass's
-sync step has run before any task is touched. If `main` has moved since the branch
-was cut (`git merge-base --is-ancestor <main_branch> <branch>` fails), run `git merge <main_branch>` on
-the branch, before any reviewer runs, so the review and the request see the code that
-will land. Without a branch there is nothing to merge.
+which the factory does not act on. `origin/<main_branch>` is current here, because the
+pass's step 1a fetch has run before any task is touched. If the base has moved since
+the branch was cut (`git merge-base --is-ancestor origin/<main_branch> <branch>` fails),
+run `git merge origin/<main_branch>` on the branch, before any reviewer runs, so the
+review and the request see the code that will land. A remote squash the branch lacks
+counts as "main moved". Without a branch there is nothing to merge.
 
 * Clean merge → commit it on the branch, and record `base: main moved, merged <sha>`
   in `## AI review`.

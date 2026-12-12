@@ -99,7 +99,9 @@ Human sets the task file; the brackets in `Tasks.md` are a mirror only.
 - Verification: change a bracket by hand, run a pass, and the bracket returns to the
   file's value. An entry with no file is reported and left alone.
 
-### task: cut task branches from origin/main [planned, high]
+### task: cut task branches from origin/main [done, high]
+
+file: [cut-task-branches-from-origin-main.md](cut-task-branches-from-origin-main.md)
 
 Option 2 from the `push main branch` plan in `task-plugin`. The factory's state commits
 on `main` are not pushed by the factory, so a task branch cut from local `main` carries
