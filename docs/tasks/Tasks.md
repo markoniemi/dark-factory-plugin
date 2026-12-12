@@ -110,3 +110,39 @@ plus whatever housekeeping is due.
 * **`max_tasks_per_run` is removed.** The fixed limit of one replaces it. It is
   mentioned in `plugin.json`, `run-factory/SKILL.md`, `docs/DarkFactory.md` and
   `docs/SkillSize.md`.
+
+### bracket mirror follows the task file [cancelled, medium]
+
+Human sets the task file; the brackets in `Tasks.md` are a mirror only.
+
+- Housekeeping, every pass, no limit: for every entry whose task file exists, rewrite
+  the bracket from the file's `status` and `priority` when they differ. Commit the
+  change on `main` with the pass's bookkeeping.
+- Never the other way round. A bracket edit is overwritten, not copied into the file.
+- An entry with no task file is reported, not created: creation is the named-task path.
+- Report every rewrite on the pass's report, so the change is visible.
+- Depends on the protocol entry `task file is the only status` in `task-plugin`, which
+  changes the Backlog mirror rule this relies on.
+- Verification: change a bracket by hand, run a pass, and the bracket returns to the
+  file's value. An entry with no file is reported and left alone.
+
+### task: config for branch [planned, high]
+
+file: [config-for-branch.md](config-for-branch.md)
+
+The factory names `main` in its commands and its reading of the state. The protocol
+now has a `main_branch` key in the `Tasks.md` frontmatter (default `main`), so a
+backlog on `master` or `develop` can run.
+
+- Read `main_branch` from the frontmatter of `docs/tasks/Tasks.md`, default `main`,
+  validated as the protocol says (`git check-ref-format --branch`, and the branch must
+  exist locally). A bad value stops the pass and is reported.
+- Use it everywhere the factory writes or reads `main`: the housekeeping commits, the
+  `approved` → `done` merge, the base of a request, and the check that a backlog has
+  `commit_state_changes` on.
+- The rule "`main` is the state" in `docs/DarkFactory.md` and the run-factory skill
+  reads as "the `main_branch` branch".
+- Depends on the protocol entry `config for branch` in `task-plugin`, which defines the
+  key and is awaiting approval there.
+- Verification: a throwaway repo on `master` runs one full pass. The same repo with
+  `main_branch` unset behaves as before.
