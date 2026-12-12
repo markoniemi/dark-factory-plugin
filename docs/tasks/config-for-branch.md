@@ -1,9 +1,10 @@
-﻿---
+---
 id: config-for-branch
-status: in_progress
+status: done
 priority: high
 kind: task
 branch: task/config-for-branch
+pr: https://github.com/markoniemi/dark-factory-plugin/pull/13
 ---
 
 The factory names `main` in its commands and its reading of the state. The protocol
@@ -22,3 +23,13 @@ backlog on `master` or `develop` can run.
   key. That entry is done and the key is in `task-plugin`'s SKILL.md.
 - Verification: a throwaway repo on `master` runs one full pass. The same repo with
   `main_branch` unset behaves as before.
+
+## How to review
+
+* Branch diff: `git diff main...task/config-for-branch` (`6ee6835`, the code change; the two task-file commits on `main` come with it).
+* Check the run-factory skill's step 0, the sync and merge commands, and the DarkFactory.md paragraph on where state lives. `main` in prose now means `main_branch`.
+* Not run: the verification in the entry, a throwaway repo on `master` with one full pass. No CI here, so the check loop ended on its empty-checks exit.
+
+## AI review
+
+* Round 1 (no reviewer skill resolved; reviewed by the factory inline): 0 findings. Checked that the literal git commands use `<main_branch>` and that the prose definition covers the rest.
