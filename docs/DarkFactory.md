@@ -244,7 +244,9 @@ create task files when a human wants one made by hand; nothing waits for them.
 
 ## Where task state lives
 
-**`main` is the state.** With `commit_state_changes: true` a task file and its
+**`main` is the state.** "`main`" here means the `main_branch` key from `Tasks.md`,
+which defaults to `main`; set it for a backlog on `master` or `develop`. With
+`commit_state_changes: true` a task file and its
 backlog brackets live on `main` at every transition, and a task branch carries
 work only — it never writes `Tasks.md` or a task file. The protocol's **Where the
 state lives** is the rule; this section only says what it means for a pass.

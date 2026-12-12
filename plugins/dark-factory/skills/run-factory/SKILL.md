@@ -16,17 +16,22 @@ the protocol disagree, the protocol wins.
 
 ## Before anything
 
+0. **`main_branch`.** Read the `main_branch` key from the frontmatter of
+   `docs/tasks/Tasks.md`, default `main`. Validate it with
+   `git check-ref-format --branch <value>`, and check that it exists locally. A bad
+   value stops the pass and is reported. Everywhere below, `main` means this branch:
+   the state, the merge target and the base of a request.
 1. **Clean tree.** `git status --short` must show nothing but untracked files. A
    dirty tree → stop and report it.
-1a. **Sync `main` with `origin`.** First run `git branch --show-current`. If it does
-   not print `main`, stop and report `pass started on <branch>, not main`: `git merge`
-   acts on the checked-out branch, and a task branch must not be the one moved. Then
-   run `git fetch origin`, and count with
-   `git rev-list --left-right --count main...origin/main`. Then:
-   * behind only → `git merge --ff-only origin/main` on `main`. If that fails, stop and report.
+1a. **Sync `<main_branch>` with `origin`.** First run `git branch --show-current`. If it
+   does not print `<main_branch>`, stop and report `pass started on <branch>, not
+   <main_branch>`: `git merge` acts on the checked-out branch, and a task branch must
+   not be the one moved. Then run `git fetch origin`, and count with
+   `git rev-list --left-right --count <main_branch>...origin/<main_branch>`. Then:
+   * behind only → `git merge --ff-only origin/<main_branch>` on `<main_branch>`. If that fails, stop and report.
    * ahead only → continue, and report how many commits are not pushed.
-   * diverged (ahead and behind both above zero) → `git merge --no-edit origin/main`
-     on `main`. This is the normal state after a request merges: local `main` has
+   * diverged (ahead and behind both above zero) → `git merge --no-edit origin/<main_branch>`
+     on `<main_branch>`. This is the normal state after a request merges: local `main` has
      status commits, and the host has its squash.
      * Clean merge → continue, and report the merge.
      * Conflicts, every one under `docs/tasks/` → keep local's side of each file:
@@ -115,7 +120,7 @@ decision record has no diff to review.
 from `in_progress` or `changes_requested`, never on a task already at `in_review`,
 which the factory does not act on. Local `main` is current here, because the pass's
 sync step has run before any task is touched. If `main` has moved since the branch
-was cut (`git merge-base --is-ancestor main <branch>` fails), run `git merge main` on
+was cut (`git merge-base --is-ancestor <main_branch> <branch>` fails), run `git merge <main_branch>` on
 the branch, before any reviewer runs, so the review and the request see the code that
 will land. Without a branch there is nothing to merge.
 
@@ -136,7 +141,7 @@ will land. Without a branch there is nothing to merge.
    2. a project's own `review` or `test` skill;
    3. `ponytail:ponytail-review`;
    4. none installed → review the diff yourself: read the task file's plan and
-      description, read `git diff main...<branch>` (the task's commits on `main`
+      description, read `git diff <main_branch>...<branch>` (the task's commits on `<main_branch>`
       when there is no branch), and list findings.
 
    `off` skips the phase. A reviewer that is missing or errors is skipped with a
